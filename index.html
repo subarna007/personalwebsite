@@ -185,9 +185,10 @@
             <tr class="best"><th scope="row">ConvNeXt-Tiny</th><td><b>0.767</b></td><td><b>0.966</b></td><td><span class="bar" style="--v:82.1"></span><b>82.1%</b></td></tr>
           </tbody>
         </table>
-        <p>With the screening threshold the model flags <b>94.2% of test melanomas</b> at 75.5% specificity. The weak points are false alarms on benign moles and a drop on actinic keratosis. I also built DermAssist, a prototype web app around the model with Grad-CAM, ABCD measurements and similar cases.</p>
+        <p>With the screening threshold the model flags <b>94.2% of test melanomas</b> at 75.5% specificity. The weak points are false alarms on benign moles and a drop on actinic keratosis. You can <a href="projects/dermassist/">try the model in your browser</a>: it runs on your own device, with Grad-CAM and similar cases.</p>
         <p class="paper-links">
-          <a class="btn btn-solid" href="papers/Dahal_2026_skin_lesion_classification.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read the paper</a>
+          <a class="btn btn-solid" href="projects/dermassist/"><svg class="ic"><use href="#i-open"/></svg>Try it live</a>
+          <a class="btn" href="papers/Dahal_2026_skin_lesion_classification.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read the paper</a>
           <a class="btn" href="papers/Dahal_2026_skin_lesion_classification.pdf" download><svg class="ic"><use href="#i-download"/></svg>PDF</a>
           <a class="btn" href="https://github.com/subarna007/skin-lesion-classification-isic2018"><svg class="ic"><use href="#i-code"/></svg>Code and results</a>
         </p>
@@ -407,17 +408,18 @@
   <div class="wrap">
     <div class="section-head">
       <h2 class="section-title">Software I have built</h2>
-      <p class="section-intro">DermAssist puts my skin lesion model into a web app. The other two are full web products I designed and shipped, and both are live.</p>
+      <p class="section-intro">DermAssist puts my skin lesion model into a web app that runs in your browser. The other two are full web products I designed and shipped. All three are live.</p>
     </div>
     <div class="apps">
       <article class="app reveal">
-        <a class="app-shot" href="https://github.com/subarna007/skin-lesion-classification-isic2018"><img src="img/app-dermassist.jpg" width="1200" height="750" loading="lazy" alt="DermAssist page for uploading a dermoscopic image to analyse"></a>
+        <a class="app-shot" href="projects/dermassist/"><img src="img/app-dermassist.jpg" width="1200" height="750" loading="lazy" alt="DermAssist page for uploading a dermoscopic image to analyse"><span class="live">Live</span></a>
         <div class="app-body">
           <p class="app-kind medical">Medical AI prototype</p>
           <h3><svg class="ic"><use href="#i-scope"/></svg>DermAssist</h3>
-          <p>The skin lesion model in a web app: upload a dermoscopic image to get class probabilities, Grad-CAM maps, ABCD measurements and similar cases. The model is too large for free hosting, so for now it runs on your own computer; the setup takes a few commands. A research prototype, not a medical device.</p>
+          <p>The skin lesion model in a web page: choose a dermoscopic image to get class probabilities, the melanoma screening flag, Grad-CAM maps and similar training cases. The model runs inside your browser, so the image never leaves your device. A research prototype, not a medical device.</p>
           <p class="paper-links">
-            <a class="btn" href="https://github.com/subarna007/skin-lesion-classification-isic2018"><svg class="ic"><use href="#i-code"/></svg>Code and setup</a>
+            <a class="btn btn-solid" href="projects/dermassist/"><svg class="ic"><use href="#i-open"/></svg>Try it</a>
+            <a class="btn" href="https://github.com/subarna007/skin-lesion-classification-isic2018"><svg class="ic"><use href="#i-code"/></svg>Code</a>
           </p>
         </div>
       </article>

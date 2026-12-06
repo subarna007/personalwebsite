@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DermAssist: skin lesion classifier that runs in your browser</title>
+<meta name="description" content="Try the ConvNeXt-Tiny skin lesion model from Subarna Dahal's HAM10000 study. It runs entirely in your browser: your image is never uploaded.">
+<meta name="theme-color" content="#102230">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23102230'/%3E%3Cpath d='M4 24l7-10 4 5 4-8 9 13z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="back" href="../../#skin">&larr; Subarna Dahal</a>
+    <span class="tag">Research prototype &middot; not a medical device</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p class="kicker">Live demo of the skin lesion paper</p>
+    <h1>DermAssist</h1>
+    <p class="lead">Choose a <b>dermoscopic</b> image of a skin lesion. The ConvNeXt-Tiny model from my <a href="../../papers/Dahal_2026_skin_lesion_classification.pdf">HAM10000 study</a> runs <b>inside your browser</b>: the image is never uploaded anywhere. You get the seven-class prediction, the melanoma screening flag used in the paper, a Grad-CAM map of where the model looked, and the most similar training cases.</p>
+    <div class="warn" role="note"><b>Not for diagnosis.</b> The model was trained on dermoscopic images from Austria and Australia, mostly of lighter skin, and has not been validated in any clinic. Ordinary phone photos are outside what it was trained on, and the result will be unreliable. If you are worried about a mole or a skin change, see a doctor.</div>
+  </section>
+
+  <section class="tool" aria-label="Analyse an image">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an image">
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="drop-empty" id="dropEmpty">
+        <svg viewBox="0 0 24 24" class="big"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <p><b>Drop an image here</b> or click to choose one</p>
+        <p class="muted">JPEG or PNG, a close-up dermoscopic view works best</p>
+      </div>
+      <canvas id="view" width="384" height="384" hidden></canvas>
+    </div>
+    <div class="side">
+      <div class="status" id="status">Loading the model (about 56 MB, once)&hellip;</div>
+      <div class="bar"><span id="progress"></span></div>
+      <div id="result" hidden>
+        <p class="kicker">Most likely</p>
+        <h2 id="topName"></h2>
+        <p class="cat" id="topCat"></p>
+        <div class="triage" id="triage"></div>
+        <ol class="probs" id="probs"></ol>
+        <div class="camctl">
+          <span>Grad-CAM for</span>
+          <div id="camBtns"></div>
+          <label class="tog"><input type="checkbox" id="camOn" checked> show map</label>
+        </div>
+        <ul class="warns" id="warns"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="more" hidden>
+    <div class="cols">
+      <article class="card">
+        <h3 id="infoName"></h3>
+        <p id="infoSummary"></p>
+        <p class="small"><b>Typical dermoscopic features:</b> <span id="infoFeatures"></span></p>
+        <p class="small"><b>Usual management:</b> <span id="infoMgmt"></span></p>
+      </article>
+      <article class="card">
+        <h3>Most similar training cases</h3>
+        <p class="small muted">Nearest images in the model's own feature space (cosine similarity), from 723 training lesions. Similar-looking does not mean the same diagnosis.</p>
+        <div class="similar" id="similar"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="about">
+    <h2>How this works</h2>
+    <div class="cols3">
+      <div><h3>The model</h3><p>ConvNeXt-Tiny at 384&times;384 px, trained on a lesion-grouped split of HAM10000 with class-balanced sampling. On 1,508 held-out test images it reached 76.7% balanced accuracy and a macro-AUC of 0.966. Probabilities are averaged over four flips of the image, as in the paper.</p></div>
+      <div><h3>The melanoma flag</h3><p>A lesion is flagged when its melanoma probability is above 0.217, a threshold fixed on the validation set for 90% sensitivity. On the test set it caught 94.2% of melanomas at 75.5% specificity, so about one in four non-melanomas is also flagged.</p></div>
+      <div><h3>In your browser</h3><p>The trained network was converted to ONNX (weights stored at 16-bit precision, 56 MB) and runs with ONNX Runtime Web. On all 1,508 test images the browser version gives exactly the same prediction as the original model (balanced accuracy 76.7%, melanoma sensitivity 94.2%); see <a href="https://github.com/subarna007/skin-lesion-classification-isic2018">the code</a>.</p></div>
+    </div>
+    <p class="small muted">Images: HAM10000 (Tschandl et al., 2018), CC BY-NC 4.0. Model and code by Subarna Dahal. No image you choose is sent to a server; the page only downloads the model and the gallery.</p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
