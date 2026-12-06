@@ -396,3 +396,5 @@ h3 { font-family: var(--display); font-weight: 600; }
   .why .ic { left: 22px; top: 22px; }
   .subhead { margin-top: 72px; padding-top: 40px; }
 }
+.btn.orcid .ic, .footer-links a[href*="orcid"] .ic { color: #A6CE39; }
+.btn-icon.orcid:hover .ic { color: #7FA52A; }
