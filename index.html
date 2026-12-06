@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Mukta:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -32,6 +32,10 @@
     <symbol id="i-sat" viewBox="0 0 24 24"><path d="M13 7l4 4M9.5 10.5l4 4M4 14l6 6M14 4l6 6M7 11l3-3 6 6-3 3z"/><path d="M4 20c0-2 1-3 3-3"/></symbol>
     <symbol id="i-scope" viewBox="0 0 24 24"><path d="M6 21h12M9 21v-3a5 5 0 0 0 9-3M12 3l3 3-5 5-3-3zM13 9l3 3"/><circle cx="16.5" cy="15" r="0"/></symbol>
     <symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c1 4 3.5 6.5 7 8M11 5c-1 4-3.5 7-7 9M13 21l4.5-10L22 21M14.5 18h6"/></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.2v.1M12 17v-6.5M12 13.5c0-2 1.2-3 2.6-3S17 11.4 17 13.5V17"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M6 20h12M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/></symbol>
+    <symbol id="i-village" viewBox="0 0 24 24"><path d="M3 20h18M5 20v-7l4-3 4 3v7M13 20v-9l3-3 3 3v9M8 20v-3h2v3"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -52,6 +56,7 @@
     </a>
     <button class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><svg class="ic"><use href="#i-menu"/></svg></button>
     <nav id="nav" aria-label="Main">
+      <a href="#focus">Focus</a>
       <a href="#research">Research</a>
       <a href="#papers">Papers</a>
       <a href="#apps">Apps</a>
@@ -67,15 +72,17 @@
   <div class="wrap hero-inner">
     <p class="hello">Namaste, I'm</p>
     <h1>Subarna Dahal</h1>
-    <p class="lede">I build deep-learning models for satellite images, medical images and Nepali text, and I put as much work into testing them as into training them.</p>
+    <p class="lede">I work on AI for medical images, including vision-language models that describe them, and I put as much work into testing models as into training them.</p>
     <ul class="meta">
       <li><svg class="ic"><use href="#i-cap"/></svg>MSc in IT, Artificial Intelligence and Machine Learning</li>
       <li><svg class="ic"><use href="#i-pin"/></svg>Lalitpur, Nepal</li>
+      <li class="seeking"><span class="dot"></span>Looking for a PhD position, September 2027</li>
     </ul>
     <p class="actions">
       <a class="btn btn-solid" href="#research">See my research</a>
       <a class="btn" href="mailto:dahalsubarna9@gmail.com"><svg class="ic"><use href="#i-mail"/></svg>Email</a>
       <a class="btn btn-icon" href="https://github.com/subarna007" aria-label="GitHub"><svg class="ic"><use href="#i-github"/></svg></a>
+      <a class="btn btn-icon" href="https://www.linkedin.com/in/subarna-dahal-194331453" aria-label="LinkedIn"><svg class="ic"><use href="#i-linkedin"/></svg></a>
     </p>
     <figure class="portrait"><img src="img/profile-v2.jpg" width="1000" height="1000" alt="Portrait of Subarna Dahal"></figure>
   </div>
@@ -85,17 +92,6 @@
     <path class="ridge-front" d="M0 250 L120 214 L200 232 L300 178 L380 206 L470 150 L540 186 L620 140 L700 196 L780 160 L870 210 L960 150 L1040 184 L1120 166 L1220 214 L1320 188 L1440 220"/>
   </svg>
   <div class="wrap topics">
-    <a class="topic" href="#glacial">
-      <span class="topic-img flip">
-        <img src="img/thumb-glacial.jpg" width="480" height="480" alt="">
-        <img class="over" src="img/thumb-glacial-mask.jpg" width="480" height="480" alt="">
-      </span>
-      <span class="topic-body">
-        <span class="topic-tag"><svg class="ic"><use href="#i-sat"/></svg>Satellite images</span>
-        <b>Glacial lakes above the Bhotekoshi floods</b>
-        <span class="hint">Hover or tap the tile to see the lakes the model found</span>
-      </span>
-    </a>
     <a class="topic" href="#skin">
       <span class="topic-img flip">
         <img src="img/thumb-skin.jpg" width="480" height="480" alt="">
@@ -105,6 +101,17 @@
         <span class="topic-tag"><svg class="ic"><use href="#i-scope"/></svg>Medical images</span>
         <b>Skin lesion classification</b>
         <span class="hint">Hover or tap to see where the model looks</span>
+      </span>
+    </a>
+    <a class="topic" href="#glacial">
+      <span class="topic-img flip">
+        <img src="img/thumb-glacial.jpg" width="480" height="480" alt="">
+        <img class="over" src="img/thumb-glacial-mask.jpg" width="480" height="480" alt="">
+      </span>
+      <span class="topic-body">
+        <span class="topic-tag"><svg class="ic"><use href="#i-sat"/></svg>Satellite images</span>
+        <b>Glacial lakes above the Bhotekoshi floods</b>
+        <span class="hint">Hover or tap the tile to see the lakes the model found</span>
       </span>
     </a>
     <a class="topic" href="#nepali">
@@ -122,49 +129,47 @@
   </div>
 </section>
 
+<section id="focus" class="section focus">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="section-title">My PhD focus</h2>
+      <p class="section-intro">For my PhD I want to work on multimodal medical AI: models that read a medical image and explain it in words, and evaluations that show whether they can be trusted.</p>
+    </div>
+    <div class="focus-grid">
+      <article class="focus-card reveal">
+        <span class="focus-ic"><svg class="ic"><use href="#i-target"/></svg></span>
+        <h3>Does the model look at the right thing?</h3>
+        <p>A fluent answer is not proof that a model used the image. I test this directly: paint out the lesion, change only the skin around it, or give the model another patient's X-ray.</p>
+        <p class="focus-links"><a href="#vlm">Skin VLM pilot</a><a href="#cxr">X-ray image-swap test</a></p>
+      </article>
+      <article class="focus-card reveal">
+        <span class="focus-ic"><svg class="ic"><use href="#i-scale"/></svg></span>
+        <h3>Is the test honest?</h3>
+        <p>Splits by lesion and by region, baselines that should be hard to beat, confidence intervals, and thresholds chosen on validation data only, so the numbers mean what they say.</p>
+        <p class="focus-links"><a href="#skin">Lesion-grouped evaluation</a><a href="#glacial">Spatially held-out test</a></p>
+      </article>
+      <article class="focus-card reveal">
+        <span class="focus-ic"><svg class="ic"><use href="#i-village"/></svg></span>
+        <h3>Will it work where data are scarce?</h3>
+        <p>Smartphone photos instead of clinic images, and languages like Nepali with few labels. That is where these tools are most needed and where they break first.</p>
+        <p class="focus-links"><a href="#vlm">Smartphone photos</a><a href="#nepali">Nepali text</a></p>
+      </article>
+    </div>
+    <blockquote class="why reveal">
+      <svg class="ic"><use href="#i-quote"/></svg>
+      <p>In my village, many people ignore skin disease, and getting a diagnosis means travelling to the city. After my PhD I want to bring medical AI that works on a phone, and that has been honestly tested, to rural communities like mine.</p>
+    </blockquote>
+  </div>
+</section>
+
 <section id="research" class="section">
   <div class="wrap">
     <div class="section-head">
       <h2 class="section-title">Research</h2>
-      <p class="section-intro">Five projects, each written up as a short paper: why I did it, what I did, what I found and what is still open. Every number comes from code you can run yourself.</p>
+      <p class="section-intro">Five projects, each written up as a short paper: why I did it, what I did, what I found and what is still open. The three medical studies come first. Every number comes from code you can run yourself.</p>
     </div>
 
-    <article class="study reveal" id="glacial">
-      <div class="study-text">
-        <p class="tag"><svg class="ic"><use href="#i-sat"/></svg>Satellite images</p>
-        <h3>Mapping glacial lakes in the Himalaya with Sentinel-2</h3>
-        <p class="kicker">With a case study of the 2025 and 2026 Bhotekoshi floods</p>
-        <p>Floods came down the Lende river into the Bhotekoshi at Rasuwagadhi on 8 July 2025 and again on 26 August 2026, both with almost no warning. I trained a U-Net to find glacial lakes in free Sentinel-2 images, tested it on parts of the Himalaya it never saw, and then pointed it at the valley that flooded.</p>
-        <ul class="points">
-          <li>Labels from the hand-checked Hi-MAG inventory; training, validation and test tiles from separate longitude strips.</li>
-          <li>Compared with NDWI and MNDWI thresholds tuned on the same training data.</li>
-          <li>Followed every lake above Rasuwagadhi from 2017 to 2024, and checked each clear image around both floods.</li>
-        </ul>
-        <table class="results">
-          <caption>Held-out test strips: 160 tiles, 1,049 km², 170 lakes</caption>
-          <thead><tr><th scope="col">Method</th><th scope="col">Pixel IoU (95% CI)</th><th scope="col">Lakes found</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">NDWI threshold</th><td>0.490 (0.41–0.57)</td><td><span class="bar" style="--v:45.9"></span>45.9%</td></tr>
-            <tr><th scope="row">MNDWI threshold</th><td>0.039 (0.02–0.08)</td><td><span class="bar" style="--v:8.2"></span>8.2%</td></tr>
-            <tr class="best"><th scope="row">U-Net (ResNet-34)</th><td><b>0.669</b> (0.58–0.74)</td><td><span class="bar" style="--v:70.6"></span><b>70.6%</b></td></tr>
-          </tbody>
-        </table>
-        <p>In the flood area the model gives stable outlines for the large lakes over eight years and finds one lake that grew every year, from 0.43 to 0.73 km². The main lesson is about clouds, not the classifier: there was <b>no clear optical image for seven weeks around the 2026 flood</b>, so warnings will need radar.</p>
-        <p class="paper-links">
-          <a class="btn btn-solid" href="papers/Dahal_2026_glacial_lake_mapping.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read the paper</a>
-          <a class="btn" href="papers/Dahal_2026_glacial_lake_mapping.pdf" download><svg class="ic"><use href="#i-download"/></svg>PDF</a>
-          <a class="btn" href="https://github.com/subarna007/glacial-lake-mapping-sentinel2"><svg class="ic"><use href="#i-code"/></svg>Code and results</a>
-        </p>
-      </div>
-      <figure class="study-fig">
-        <button class="zoom" type="button"><img src="img/glacial-lende.jpg" width="1500" height="730" loading="lazy" alt="Map of the Lende and upper Bhotekoshi area with three lakes marked, total lake area per year from 2017 to 2024, and area of the three marked lakes."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
-        <figcaption>The Lende and upper Bhotekoshi area: total lake area per autumn and three lakes that changed.</figcaption>
-        <button class="zoom" type="button"><img src="img/glacial-size.jpg" width="1200" height="617" loading="lazy" alt="Bar chart of the share of test lakes found by NDWI, MNDWI and the U-Net in three size classes."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
-        <figcaption>Share of test lakes found, by size. The U-Net's gain is largest for lakes of 0.02–0.1 km².</figcaption>
-      </figure>
-    </article>
-
-    <article class="study study-flip reveal" id="skin">
+    <article class="study reveal" id="skin">
       <div class="study-text">
         <p class="tag"><svg class="ic"><use href="#i-scope"/></svg>Medical images</p>
         <h3>Skin lesion classification with honest evaluation</h3>
@@ -195,37 +200,6 @@
         <figcaption>Where the classifier looks, one test image per class. The label in red is a mistake: a benign keratosis called melanoma.</figcaption>
         <button class="zoom" type="button"><img src="img/skin-per-class.jpg" width="1400" height="626" loading="lazy" alt="Bar chart of sensitivity for each of the seven classes, comparing the ResNet-50 baseline with ConvNeXt-Tiny."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
         <figcaption>Sensitivity per class, ResNet-50 baseline compared with ConvNeXt-Tiny.</figcaption>
-      </figure>
-    </article>
-
-    <article class="study reveal" id="nepali">
-      <div class="study-text">
-        <p class="tag"><svg class="ic"><use href="#i-lang"/></svg>Nepali language</p>
-        <h3>Is fine-tuning still worth it for Nepali?</h3>
-        <p class="kicker">A small open LLM against fine-tuned models on Nepali tweets</p>
-        <p>Can a general LLM classify Nepali text with no training, or is it still worth collecting labels and fine-tuning a model? I compared four approaches on the same test set of Nepali COVID-19 tweets, after removing duplicate tweets so none could leak from training into test.</p>
-        <table class="results">
-          <caption>Test set, 3,346 tweets. Macro-F1 with 95% bootstrap intervals.</caption>
-          <thead><tr><th scope="col">Method</th><th scope="col">Labels used</th><th scope="col">Macro-F1</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">TF-IDF + logistic regression</th><td>26,764</td><td><span class="bar" style="--v:65.7"></span>0.657 (0.64–0.67)</td></tr>
-            <tr><th scope="row">Qwen2.5-3B, zero-shot</th><td>0</td><td><span class="bar" style="--v:48.0"></span>0.480 (0.46–0.50)</td></tr>
-            <tr><th scope="row">Qwen2.5-3B, 2 examples per class</th><td>6</td><td><span class="bar" style="--v:53.9"></span>0.539 (0.52–0.56)</td></tr>
-            <tr class="best"><th scope="row">Fine-tuned XLM-RoBERTa</th><td>26,764</td><td><span class="bar" style="--v:70.7"></span><b>0.707</b> (0.69–0.73)</td></tr>
-          </tbody>
-        </table>
-        <p>Fine-tuning wins clearly: three repeat runs with other seeds scored 0.693–0.703, and every one still beat the baseline. Even a character n-gram model beats the untrained LLM. The LLM's errors are biased, not random: zero-shot it calls 581 of 1,360 negative tweets positive, and six examples flip the bias the other way. Neutral tweets are hard for every method.</p>
-        <p class="paper-links">
-          <a class="btn btn-solid" href="papers/Dahal_2026_nepali_sentiment_finetune_vs_llm.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read the paper</a>
-          <a class="btn" href="papers/Dahal_2026_nepali_sentiment_finetune_vs_llm.pdf" download><svg class="ic"><use href="#i-download"/></svg>PDF</a>
-          <a class="btn" href="https://github.com/subarna007/Nepali-Sentiment-finetune-vs-llm"><svg class="ic"><use href="#i-code"/></svg>Code and results</a>
-        </p>
-      </div>
-      <figure class="study-fig">
-        <button class="zoom" type="button"><img src="img/nepali-macro-f1.jpg" width="1400" height="597" loading="lazy" alt="Bar chart of macro-F1 for the four methods."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
-        <figcaption>Macro-F1 by method.</figcaption>
-        <button class="zoom" type="button"><img src="img/nepali-per-class.jpg" width="1400" height="626" loading="lazy" alt="Bar chart of F1 for negative, neutral and positive tweets for each method."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
-        <figcaption>F1 per class. Neutral tweets are the weak spot for all methods.</figcaption>
       </figure>
     </article>
 
@@ -291,6 +265,73 @@
         <figcaption>BLEU-4 against findings F1. Text overlap rewards models that never look at the image.</figcaption>
       </figure>
     </article>
+
+    <p class="subhead reveal">Other problems I have worked on</p>
+    <article class="study study-flip reveal" id="nepali">
+      <div class="study-text">
+        <p class="tag"><svg class="ic"><use href="#i-lang"/></svg>Nepali language</p>
+        <h3>Is fine-tuning still worth it for Nepali?</h3>
+        <p class="kicker">A small open LLM against fine-tuned models on Nepali tweets</p>
+        <p>Can a general LLM classify Nepali text with no training, or is it still worth collecting labels and fine-tuning a model? I compared four approaches on the same test set of Nepali COVID-19 tweets, after removing duplicate tweets so none could leak from training into test.</p>
+        <table class="results">
+          <caption>Test set, 3,346 tweets. Macro-F1 with 95% bootstrap intervals.</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">Labels used</th><th scope="col">Macro-F1</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">TF-IDF + logistic regression</th><td>26,764</td><td><span class="bar" style="--v:65.7"></span>0.657 (0.64–0.67)</td></tr>
+            <tr><th scope="row">Qwen2.5-3B, zero-shot</th><td>0</td><td><span class="bar" style="--v:48.0"></span>0.480 (0.46–0.50)</td></tr>
+            <tr><th scope="row">Qwen2.5-3B, 2 examples per class</th><td>6</td><td><span class="bar" style="--v:53.9"></span>0.539 (0.52–0.56)</td></tr>
+            <tr class="best"><th scope="row">Fine-tuned XLM-RoBERTa</th><td>26,764</td><td><span class="bar" style="--v:70.7"></span><b>0.707</b> (0.69–0.73)</td></tr>
+          </tbody>
+        </table>
+        <p>Fine-tuning wins clearly: three repeat runs with other seeds scored 0.693–0.703, and every one still beat the baseline. Even a character n-gram model beats the untrained LLM. The LLM's errors are biased, not random: zero-shot it calls 581 of 1,360 negative tweets positive, and six examples flip the bias the other way. Neutral tweets are hard for every method.</p>
+        <p class="paper-links">
+          <a class="btn btn-solid" href="papers/Dahal_2026_nepali_sentiment_finetune_vs_llm.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read the paper</a>
+          <a class="btn" href="papers/Dahal_2026_nepali_sentiment_finetune_vs_llm.pdf" download><svg class="ic"><use href="#i-download"/></svg>PDF</a>
+          <a class="btn" href="https://github.com/subarna007/Nepali-Sentiment-finetune-vs-llm"><svg class="ic"><use href="#i-code"/></svg>Code and results</a>
+        </p>
+      </div>
+      <figure class="study-fig">
+        <button class="zoom" type="button"><img src="img/nepali-macro-f1.jpg" width="1400" height="597" loading="lazy" alt="Bar chart of macro-F1 for the four methods."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
+        <figcaption>Macro-F1 by method.</figcaption>
+        <button class="zoom" type="button"><img src="img/nepali-per-class.jpg" width="1400" height="626" loading="lazy" alt="Bar chart of F1 for negative, neutral and positive tweets for each method."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
+        <figcaption>F1 per class. Neutral tweets are the weak spot for all methods.</figcaption>
+      </figure>
+    </article>
+
+    <article class="study reveal" id="glacial">
+      <div class="study-text">
+        <p class="tag"><svg class="ic"><use href="#i-sat"/></svg>Satellite images</p>
+        <h3>Mapping glacial lakes in the Himalaya with Sentinel-2</h3>
+        <p class="kicker">With a case study of the 2025 and 2026 Bhotekoshi floods</p>
+        <p>Floods came down the Lende river into the Bhotekoshi at Rasuwagadhi on 8 July 2025 and again on 26 August 2026, both with almost no warning. I trained a U-Net to find glacial lakes in free Sentinel-2 images, tested it on parts of the Himalaya it never saw, and then pointed it at the valley that flooded.</p>
+        <ul class="points">
+          <li>Labels from the hand-checked Hi-MAG inventory; training, validation and test tiles from separate longitude strips.</li>
+          <li>Compared with NDWI and MNDWI thresholds tuned on the same training data.</li>
+          <li>Followed every lake above Rasuwagadhi from 2017 to 2024, and checked each clear image around both floods.</li>
+        </ul>
+        <table class="results">
+          <caption>Held-out test strips: 160 tiles, 1,049 km², 170 lakes</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">Pixel IoU (95% CI)</th><th scope="col">Lakes found</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">NDWI threshold</th><td>0.490 (0.41–0.57)</td><td><span class="bar" style="--v:45.9"></span>45.9%</td></tr>
+            <tr><th scope="row">MNDWI threshold</th><td>0.039 (0.02–0.08)</td><td><span class="bar" style="--v:8.2"></span>8.2%</td></tr>
+            <tr class="best"><th scope="row">U-Net (ResNet-34)</th><td><b>0.669</b> (0.58–0.74)</td><td><span class="bar" style="--v:70.6"></span><b>70.6%</b></td></tr>
+          </tbody>
+        </table>
+        <p>In the flood area the model gives stable outlines for the large lakes over eight years and finds one lake that grew every year, from 0.43 to 0.73 km². The main lesson is about clouds, not the classifier: there was <b>no clear optical image for seven weeks around the 2026 flood</b>, so warnings will need radar.</p>
+        <p class="paper-links">
+          <a class="btn btn-solid" href="papers/Dahal_2026_glacial_lake_mapping.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read the paper</a>
+          <a class="btn" href="papers/Dahal_2026_glacial_lake_mapping.pdf" download><svg class="ic"><use href="#i-download"/></svg>PDF</a>
+          <a class="btn" href="https://github.com/subarna007/glacial-lake-mapping-sentinel2"><svg class="ic"><use href="#i-code"/></svg>Code and results</a>
+        </p>
+      </div>
+      <figure class="study-fig">
+        <button class="zoom" type="button"><img src="img/glacial-lende.jpg" width="1500" height="730" loading="lazy" alt="Map of the Lende and upper Bhotekoshi area with three lakes marked, total lake area per year from 2017 to 2024, and area of the three marked lakes."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
+        <figcaption>The Lende and upper Bhotekoshi area: total lake area per autumn and three lakes that changed.</figcaption>
+        <button class="zoom" type="button"><img src="img/glacial-size.jpg" width="1200" height="617" loading="lazy" alt="Bar chart of the share of test lakes found by NDWI, MNDWI and the U-Net in three size classes."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
+        <figcaption>Share of test lakes found, by size. The U-Net's gain is largest for lakes of 0.02–0.1 km².</figcaption>
+      </figure>
+    </article>
   </div>
 </section>
 
@@ -326,18 +367,6 @@
         </p>
       </li>
       <li class="reveal">
-        <span class="paper-ic"><svg class="ic"><use href="#i-sat"/></svg></span>
-        <div>
-          <h3>Mapping glacial lakes in the central Himalaya with Sentinel-2: a spatially held-out comparison of a U-Net and water-index thresholds, with a case study of the Lende–Bhotekoshi floods</h3>
-          <p>Subarna Dahal, 2026. Preprint, 10 pages.</p>
-        </div>
-        <p class="paper-links">
-          <a class="btn btn-solid" href="papers/Dahal_2026_glacial_lake_mapping.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read</a>
-          <a class="btn" href="papers/Dahal_2026_glacial_lake_mapping.pdf" download><svg class="ic"><use href="#i-download"/></svg>PDF</a>
-          <button class="btn cite" type="button" data-key="dahal2026glacial" data-title="Mapping glacial lakes in the central Himalaya with Sentinel-2: a spatially held-out comparison of a U-Net and water-index thresholds, with a case study of the Lende--Bhotekoshi floods" data-url="https://github.com/subarna007/glacial-lake-mapping-sentinel2"><svg class="ic"><use href="#i-quote"/></svg>Cite</button>
-        </p>
-      </li>
-      <li class="reveal">
         <span class="paper-ic"><svg class="ic"><use href="#i-scope"/></svg></span>
         <div>
           <h3>Lesion-grouped evaluation of deep learning for seven-class dermoscopic skin lesion classification, with a validation-tuned melanoma screening threshold</h3>
@@ -361,6 +390,18 @@
           <button class="btn cite" type="button" data-key="dahal2026nepali" data-title="Is fine-tuning still worth it for a low-resource language? A controlled comparison of XLM-RoBERTa, a small open LLM and a character n-gram baseline for Nepali tweet sentiment" data-url="https://github.com/subarna007/Nepali-Sentiment-finetune-vs-llm"><svg class="ic"><use href="#i-quote"/></svg>Cite</button>
         </p>
       </li>
+      <li class="reveal">
+        <span class="paper-ic"><svg class="ic"><use href="#i-sat"/></svg></span>
+        <div>
+          <h3>Mapping glacial lakes in the central Himalaya with Sentinel-2: a spatially held-out comparison of a U-Net and water-index thresholds, with a case study of the Lende–Bhotekoshi floods</h3>
+          <p>Subarna Dahal, 2026. Preprint, 10 pages.</p>
+        </div>
+        <p class="paper-links">
+          <a class="btn btn-solid" href="papers/Dahal_2026_glacial_lake_mapping.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read</a>
+          <a class="btn" href="papers/Dahal_2026_glacial_lake_mapping.pdf" download><svg class="ic"><use href="#i-download"/></svg>PDF</a>
+          <button class="btn cite" type="button" data-key="dahal2026glacial" data-title="Mapping glacial lakes in the central Himalaya with Sentinel-2: a spatially held-out comparison of a U-Net and water-index thresholds, with a case study of the Lende--Bhotekoshi floods" data-url="https://github.com/subarna007/glacial-lake-mapping-sentinel2"><svg class="ic"><use href="#i-quote"/></svg>Cite</button>
+        </p>
+      </li>
     </ul>
   </div>
 </section>
@@ -368,13 +409,25 @@
 <section id="apps" class="section">
   <div class="wrap">
     <div class="section-head">
-      <h2 class="section-title">Apps you can try</h2>
-      <p class="section-intro">Web applications I built. Two are live on the web; the third runs on your own computer.</p>
+      <h2 class="section-title">Software I have built</h2>
+      <p class="section-intro">DermAssist puts my skin lesion model into a web app. The other two are full web products I designed and shipped, and both are live.</p>
     </div>
     <div class="apps">
       <article class="app reveal">
+        <a class="app-shot" href="https://github.com/subarna007/skin-lesion-classification-isic2018"><img src="img/app-dermassist.jpg" width="1200" height="750" loading="lazy" alt="DermAssist page for uploading a dermoscopic image to analyse"></a>
+        <div class="app-body">
+          <p class="app-kind medical">Medical AI prototype</p>
+          <h3><svg class="ic"><use href="#i-scope"/></svg>DermAssist</h3>
+          <p>The skin lesion model in a web app: upload a dermoscopic image to get class probabilities, Grad-CAM maps, ABCD measurements and similar cases. The model is too large for free hosting, so for now it runs on your own computer; the setup takes a few commands. A research prototype, not a medical device.</p>
+          <p class="paper-links">
+            <a class="btn" href="https://github.com/subarna007/skin-lesion-classification-isic2018"><svg class="ic"><use href="#i-code"/></svg>Code and setup</a>
+          </p>
+        </div>
+      </article>
+      <article class="app reveal">
         <a class="app-shot" href="projects/hotel/" target="_blank" rel="noopener"><img src="img/app-hotel.jpg" width="1200" height="755" loading="lazy" alt="All in One Hotel home page with a search box for rooms, adventures and dining"><span class="live">Live</span></a>
         <div class="app-body">
+          <p class="app-kind">Web development</p>
           <h3><svg class="ic"><use href="#i-hotel"/></svg>All in One Hotel</h3>
           <p>A booking site for a fictional hotel in Pokhara: search rooms by date and guests, see how many are left, book rooms, adventures and packages, and order food. A redesign of my BSc final-year project.</p>
           <p class="paper-links">
@@ -386,21 +439,12 @@
       <article class="app reveal">
         <a class="app-shot" href="https://fpl-helper-seven.vercel.app/" target="_blank" rel="noopener"><img src="img/app-fpl.jpg" width="1200" height="675" loading="lazy" alt="Fantasy Premier League helper showing a squad on a pitch"><span class="live">Live</span></a>
         <div class="app-body">
+          <p class="app-kind">Web development</p>
           <h3><svg class="ic"><use href="#i-ball"/></svg>Fantasy Premier League helper</h3>
-          <p>Enter any FPL team ID to see the squad on a pitch, fixture difficulty, expected points and a transfer plan. It reads live data from the official FPL API, so it follows the current season.</p>
+          <p>Enter any FPL team ID to see the squad on a pitch, try lineup changes against projected points, compare fixture difficulty and plan transfers. It reads live data from the official FPL API, so it follows the current season.</p>
           <p class="paper-links">
             <a class="btn btn-solid" href="https://fpl-helper-seven.vercel.app/" target="_blank" rel="noopener"><svg class="ic"><use href="#i-open"/></svg>Open the app</a>
             <a class="btn" href="https://github.com/subarna007/fpl-helper"><svg class="ic"><use href="#i-code"/></svg>Code</a>
-          </p>
-        </div>
-      </article>
-      <article class="app reveal">
-        <a class="app-shot" href="https://github.com/subarna007/skin-lesion-classification-isic2018"><img src="img/app-dermassist.jpg" width="1200" height="750" loading="lazy" alt="DermAssist page for uploading a dermoscopic image to analyse"></a>
-        <div class="app-body">
-          <h3><svg class="ic"><use href="#i-scope"/></svg>DermAssist</h3>
-          <p>The skin lesion model in a web app: upload a dermoscopic image to get class probabilities, Grad-CAM maps, ABCD measurements and similar cases. The model is too large for free hosting, so for now it runs on your own computer; the setup takes a few commands. A research prototype, not a medical device.</p>
-          <p class="paper-links">
-            <a class="btn" href="https://github.com/subarna007/skin-lesion-classification-isic2018"><svg class="ic"><use href="#i-code"/></svg>Code and setup</a>
           </p>
         </div>
       </article>
@@ -413,7 +457,13 @@
     <div class="about-text">
       <h2 class="section-title">About</h2>
       <p>I live in Lalitpur, Nepal. I studied computer science, then worked as a junior IT officer and taught computer science at a school before doing my master's in artificial intelligence and machine learning.</p>
-      <p>My capstone taught me that a good accuracy number can hide a model that misses the cases that matter. Since then I spend as much effort on how a model is tested as on the model itself. The problems I keep coming back to are computer vision for medical and satellite images, and language technology for places with little data, like Nepal.</p>
+      <p>My capstone taught me that a good accuracy number can hide a model that misses the cases that matter. Since then I spend as much effort on how a model is tested as on the model itself.</p>
+      <p>The reason I care about medical images is closer to home: in my village, skin disease often goes untreated because a diagnosis means a trip to the city. I want to spend my PhD on multimodal medical AI, and my career after it bringing tools that work on a phone to places like that.</p>
+      <p class="about-links">
+        <a class="btn btn-solid" href="mailto:dahalsubarna9@gmail.com"><svg class="ic"><use href="#i-mail"/></svg>Email me</a>
+        <a class="btn" href="https://github.com/subarna007"><svg class="ic"><use href="#i-github"/></svg>GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/subarna-dahal-194331453"><svg class="ic"><use href="#i-linkedin"/></svg>LinkedIn</a>
+      </p>
     </div>
     <div>
       <h3 class="group">Education</h3>
@@ -444,11 +494,12 @@
   <svg class="ridge ridge-foot" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120 L0 90 L120 60 L200 78 L300 30 L380 62 L470 20 L560 70 L640 44 L720 80 L820 36 L900 58 L980 14 L1080 66 L1160 40 L1260 76 L1360 50 L1440 70 L1440 120 Z"/></svg>
   <div class="wrap footer-row">
     <div>
-      <p class="footer-big">Questions about a paper, the code or the data?</p>
-      <p class="footer-sub">I'm happy to talk about any of these projects.</p>
+      <p class="footer-big">Supervising PhD students in medical imaging or multimodal AI?</p>
+      <p class="footer-sub">I'm applying for September 2027 and would be glad to hear from you. Questions about a paper, the code or the data are welcome too.</p>
       <p class="footer-links">
         <a href="mailto:dahalsubarna9@gmail.com"><svg class="ic"><use href="#i-mail"/></svg>dahalsubarna9@gmail.com</a>
         <a href="https://github.com/subarna007"><svg class="ic"><use href="#i-github"/></svg>github.com/subarna007</a>
+        <a href="https://www.linkedin.com/in/subarna-dahal-194331453"><svg class="ic"><use href="#i-linkedin"/></svg>LinkedIn</a>
       </p>
     </div>
     <p class="small"><svg class="ic"><use href="#i-pin"/></svg>Lalitpur, Nepal</p>
@@ -465,6 +516,6 @@
 
 <div class="toast" role="status" aria-live="polite"></div>
 
-<script src="site.js"></script>
+<script src="site.js?v=3"></script>
 </body>
 </html>
