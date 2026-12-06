@@ -208,13 +208,13 @@
           <caption>Test set, 3,346 tweets. Macro-F1 with 95% bootstrap intervals.</caption>
           <thead><tr><th scope="col">Method</th><th scope="col">Labels used</th><th scope="col">Macro-F1</th></tr></thead>
           <tbody>
-            <tr><th scope="row">TF-IDF + logistic regression</th><td>26,764</td><td><span class="bar" style="--v:65.7"></span>0.657 (0.64–0.68)</td></tr>
+            <tr><th scope="row">TF-IDF + logistic regression</th><td>26,764</td><td><span class="bar" style="--v:65.7"></span>0.657 (0.64–0.67)</td></tr>
             <tr><th scope="row">Qwen2.5-3B, zero-shot</th><td>0</td><td><span class="bar" style="--v:48.0"></span>0.480 (0.46–0.50)</td></tr>
             <tr><th scope="row">Qwen2.5-3B, 2 examples per class</th><td>6</td><td><span class="bar" style="--v:53.9"></span>0.539 (0.52–0.56)</td></tr>
             <tr class="best"><th scope="row">Fine-tuned XLM-RoBERTa</th><td>26,764</td><td><span class="bar" style="--v:70.7"></span><b>0.707</b> (0.69–0.73)</td></tr>
           </tbody>
         </table>
-        <p>Fine-tuning wins clearly, and even a character n-gram model beats the untrained LLM. The LLM's errors are biased, not random: zero-shot it calls 581 of 1,360 negative tweets positive, and six examples flip the bias the other way. Neutral tweets are hard for every method.</p>
+        <p>Fine-tuning wins clearly: three repeat runs with other seeds scored 0.693–0.703, and every one still beat the baseline. Even a character n-gram model beats the untrained LLM. The LLM's errors are biased, not random: zero-shot it calls 581 of 1,360 negative tweets positive, and six examples flip the bias the other way. Neutral tweets are hard for every method.</p>
         <p class="paper-links">
           <a class="btn btn-solid" href="papers/Dahal_2026_nepali_sentiment_finetune_vs_llm.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read the paper</a>
           <a class="btn" href="papers/Dahal_2026_nepali_sentiment_finetune_vs_llm.pdf" download><svg class="ic"><use href="#i-download"/></svg>PDF</a>
@@ -272,11 +272,12 @@
           <tbody>
             <tr><th scope="row">Always the most common report</th><td>0.063</td><td><span class="bar" style="--v:0"></span>0.000</td><td>–</td></tr>
             <tr><th scope="row">Text only, no image</th><td>0.082</td><td><span class="bar" style="--v:0"></span>0.000</td><td>–</td></tr>
-            <tr><th scope="row">SmolLM2-135M + X-ray (pretrained)</th><td>0.082</td><td><span class="bar" style="--v:4.6"></span>0.011</td><td>0.003</td></tr>
+            <tr><th scope="row">SmolLM2-135M + X-ray, standard fine-tuning</th><td>0.082</td><td><span class="bar" style="--v:4.6"></span>0.011</td><td>0.003</td></tr>
+            <tr><th scope="row">SmolLM2-135M + X-ray, two-stage</th><td>0.109</td><td><span class="bar" style="--v:46"></span>0.111</td><td>0.038</td></tr>
             <tr class="best"><th scope="row">TinyGPT + X-ray (from scratch)</th><td><b>0.115</b></td><td><span class="bar" style="--v:100"></span><b>0.241</b></td><td>0.084</td></tr>
           </tbody>
         </table>
-        <p>The model I trained from scratch <b>does read the X-ray</b>: with another patient's image it finds a third as many correct findings and 91% of its reports change. The pretrained model, fine-tuned the standard way, <b>ignored the image</b> and wrote the same normal report for 626 of 641 patients. BLEU and validation loss hid both; the image-swap test showed it in minutes.</p>
+        <p>The model I trained from scratch <b>does read the X-ray</b>: with another patient's image it finds a third as many correct findings and 91% of its reports change. The pretrained model, fine-tuned the standard way, <b>ignored the image</b> and wrote the same normal report for 626 of 641 patients. Training its image connector first, with the language model frozen, fixed that: it then used the X-ray (85% of reports changed with the swap), but still found fewer than half as many correct findings as the small model. BLEU and validation loss hid the collapse; the image-swap test showed it in minutes.</p>
         <p class="paper-links">
           <a class="btn btn-solid" href="papers/Dahal_2026_tiny_cxr_vlm.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read the paper</a>
           <a class="btn" href="papers/Dahal_2026_tiny_cxr_vlm.pdf" download><svg class="ic"><use href="#i-download"/></svg>PDF</a>
@@ -284,9 +285,9 @@
         </p>
       </div>
       <figure class="study-fig">
-        <button class="zoom" type="button"><img src="img/cxr-grounding.jpg" width="1400" height="560" loading="lazy" alt="Bar chart: findings F1 with the correct X-ray, another patient's X-ray and a blank image. TinyGPT 0.241, 0.084, 0.066; SmolLM2 0.011, 0.003, 0."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
-        <figcaption>Image-swap test: TinyGPT loses most of its correct findings with another patient's X-ray; the pretrained model has nothing to lose.</figcaption>
-        <button class="zoom" type="button"><img src="img/cxr-bleu-clinical.jpg" width="1400" height="476" loading="lazy" alt="Two bar charts comparing BLEU-4 and findings F1 for five models; text-only and pretrained models get BLEU but almost no findings."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
+        <button class="zoom" type="button"><img src="img/cxr-grounding.jpg" width="1400" height="560" loading="lazy" alt="Bar chart: findings F1 with the correct X-ray, another patient's X-ray and a blank image. TinyGPT 0.241, 0.084, 0.066; SmolLM2 standard 0.011, 0.003, 0; SmolLM2 two-stage 0.111, 0.038, 0."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
+        <figcaption>Image-swap test: TinyGPT and the two-stage SmolLM2 lose most of their correct findings with another patient's X-ray; the standard SmolLM2 has nothing to lose.</figcaption>
+        <button class="zoom" type="button"><img src="img/cxr-bleu-clinical.jpg" width="1400" height="476" loading="lazy" alt="Two bar charts comparing BLEU-4 and findings F1 for six models; text-only and pretrained models get BLEU but almost no findings."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
         <figcaption>BLEU-4 against findings F1. Text overlap rewards models that never look at the image.</figcaption>
       </figure>
     </article>
