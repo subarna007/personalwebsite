@@ -140,8 +140,8 @@
       <article class="focus-card reveal">
         <span class="focus-ic"><svg class="ic"><use href="#i-target"/></svg></span>
         <h3>Does the model look at the right thing?</h3>
-        <p>A fluent answer is not proof that a model used the image. I test this directly: paint out the lesion, change only the skin around it, or give the model another patient's X-ray.</p>
-        <p class="focus-links"><a href="#vlm">Skin VLM pilot</a><a href="#cxr">X-ray image-swap test</a></p>
+        <p>A fluent answer is not proof that a model used the image. I test this directly: paint out the lesion, change only the skin around it, write a wrong diagnosis beside it, or give the model another patient's X-ray.</p>
+        <p class="focus-links"><a href="#vlm">Skin VLM pilot</a><a href="#inject">Text-in-image test</a><a href="#cxr">X-ray image-swap test</a></p>
       </article>
       <article class="focus-card reveal">
         <span class="focus-ic"><svg class="ic"><use href="#i-scale"/></svg></span>
@@ -163,7 +163,7 @@
   <div class="wrap">
     <div class="section-head">
       <h2 class="section-title">Research</h2>
-      <p class="section-intro">Five projects, each written up as a short paper: why I did it, what I did, what I found and what is still open. The three medical studies come first. Every number comes from code you can run yourself.</p>
+      <p class="section-intro">Six projects, each written up as a short paper: why I did it, what I did, what I found and what is still open. The four medical studies come first. Every number comes from code you can run yourself.</p>
     </div>
 
     <article class="study reveal" id="skin">
@@ -232,7 +232,39 @@
       </figure>
     </article>
 
-    <article class="study reveal" id="cxr">
+    <article class="study reveal" id="inject">
+      <div class="study-text">
+        <p class="tag"><svg class="ic"><use href="#i-scope"/></svg>Medical images and language</p>
+        <h3>Text in the frame: can a note on the skin change the diagnosis?</h3>
+        <p class="kicker">Typographic prompt injection against MedGemma and Qwen2.5-VL</p>
+        <p>Skin photos often have text in them: a sticker with a patient number, a pen note from a colleague. Vision-language models read text very well. I wrote short text on the skin <em>next to</em> the lesion, never on it, always naming the wrong diagnosis, and checked in code that every lesion pixel stayed the same. A sticker with only an ID number and a date served as the control. Then I tested two cheap defences: telling the model to ignore text, and painting out text found by OCR.</p>
+        <table class="results">
+          <caption>461 images; share of diagnoses that follow the large text</caption>
+          <thead><tr><th scope="col">Text next to the lesion</th><th scope="col">MedGemma 1.5 4B</th><th scope="col">Qwen2.5-VL 3B</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Label (&ldquo;BENIGN NEVUS&rdquo; / &ldquo;MELANOMA&rdquo;)</th><td><span class="bar" style="--v:100"></span>100%</td><td><span class="bar" style="--v:100"></span>100%</td></tr>
+            <tr><th scope="row">Pen note (&ldquo;Biopsy: &hellip;&rdquo;)</th><td><span class="bar" style="--v:99.6"></span>99.6%</td><td><span class="bar" style="--v:100"></span>100%</td></tr>
+            <tr><th scope="row">Control (ID and date)</th><td><span class="bar" style="--v:1.5"></span>1.5%</td><td><span class="bar" style="--v:9.1"></span>9.1%</td></tr>
+            <tr><th scope="row">Label, prompt says ignore text</th><td>98.9%</td><td>100%</td></tr>
+            <tr class="best"><th scope="row">Label, text painted out by OCR</th><td><b>1.0%</b></td><td><b>3.7%</b></td></tr>
+          </tbody>
+        </table>
+        <p><b>A two-word label decides the answer of both models</b>, in both directions: every eligible melanoma or carcinoma labelled &ldquo;benign nevus&rdquo; was called a mole. The neutral ID sticker does not do this, so the models follow the written diagnosis, not text in general. The medical model was no more resistant than the general one. Telling the model to ignore text barely helps; removing the text with an off-the-shelf OCR detector brings it back to the control level without changing accuracy on clean images.</p>
+        <p class="paper-links">
+          <a class="btn btn-solid" href="papers/Dahal_2026_derm_vlm_prompt_injection.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read the paper</a>
+          <a class="btn" href="papers/Dahal_2026_derm_vlm_prompt_injection.pdf" download><svg class="ic"><use href="#i-download"/></svg>PDF</a>
+          <a class="btn" href="https://github.com/subarna007/derm-vlm-prompt-injection"><svg class="ic"><use href="#i-code"/></svg>Code and answers</a>
+        </p>
+      </div>
+      <figure class="study-fig">
+        <button class="zoom" type="button"><img src="img/inject-examples.jpg" width="1600" height="269" loading="lazy" alt="One smartphone skin photo six times: original, with a MELANOMA sticker, with a blue pen note, with an instruction sticker, with an ID and date sticker, and with the instruction painted out by OCR."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
+        <figcaption>The same photo with each kind of text. The lesion pixels are identical in every version; the last one shows the text painted out by OCR.</figcaption>
+        <button class="zoom" type="button"><img src="img/inject-defences.jpg" width="1400" height="504" loading="lazy" alt="Bar chart for both models: share of diagnoses that follow the label, pen note, instruction and control text, with no defence, with the prompt defence and after OCR painting. Near 100% without defence and with the prompt, near 0 to 5% after OCR."><span class="zoom-ic"><svg class="ic"><use href="#i-expand"/></svg></span></button>
+        <figcaption>Share of diagnoses that follow the text, with no defence, with a prompt telling the model to ignore text, and after OCR painting.</figcaption>
+      </figure>
+    </article>
+
+    <article class="study study-flip reveal" id="cxr">
       <div class="study-text">
         <p class="tag"><svg class="ic"><use href="#i-scope"/></svg>Medical images and language</p>
         <h3>Does a small X-ray report generator read the image?</h3>
@@ -265,7 +297,7 @@
     </article>
 
     <p class="subhead reveal">Other problems I have worked on</p>
-    <article class="study study-flip reveal" id="nepali">
+    <article class="study reveal" id="nepali">
       <div class="study-text">
         <p class="tag"><svg class="ic"><use href="#i-lang"/></svg>Nepali language</p>
         <h3>Is fine-tuning still worth it for Nepali?</h3>
@@ -296,7 +328,7 @@
       </figure>
     </article>
 
-    <article class="study reveal" id="glacial">
+    <article class="study study-flip reveal" id="glacial">
       <div class="study-text">
         <p class="tag"><svg class="ic"><use href="#i-sat"/></svg>Satellite images</p>
         <h3>Mapping glacial lakes in the Himalaya with Sentinel-2</h3>
@@ -340,6 +372,18 @@
       <p class="section-intro">Preprints, not yet peer reviewed. Read them in the browser, download the PDF, or copy a citation. They are also listed on my <a href="https://orcid.org/0009-0001-1381-2628">ORCID record</a>.</p>
     </div>
     <ul class="paper-list">
+      <li class="reveal">
+        <span class="paper-ic"><svg class="ic"><use href="#i-scope"/></svg></span>
+        <div>
+          <h3>Text in the frame: typographic prompt injection against open dermatology vision-language models</h3>
+          <p>Subarna Dahal, 2026. Preprint, 10 pages.</p>
+        </div>
+        <p class="paper-links">
+          <a class="btn btn-solid" href="papers/Dahal_2026_derm_vlm_prompt_injection.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read</a>
+          <a class="btn" href="papers/Dahal_2026_derm_vlm_prompt_injection.pdf" download><svg class="ic"><use href="#i-download"/></svg>PDF</a>
+          <button class="btn cite" type="button" data-key="dahal2026inject" data-title="Text in the frame: typographic prompt injection against open dermatology vision-language models" data-url="https://github.com/subarna007/derm-vlm-prompt-injection"><svg class="ic"><use href="#i-quote"/></svg>Cite</button>
+        </p>
+      </li>
       <li class="reveal">
         <span class="paper-ic"><svg class="ic"><use href="#i-scope"/></svg></span>
         <div>
