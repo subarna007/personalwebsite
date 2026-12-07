@@ -216,7 +216,7 @@ h3 { font-family: var(--display); font-weight: 600; }
 .paper-list .paper-links { margin: 0 !important; flex-wrap: nowrap; }
 
 /* apps */
-.apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.apps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
 .app { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; transition: transform .3s var(--ease), box-shadow .3s; }
 .app:hover { transform: translateY(-4px); box-shadow: 0 22px 40px -28px rgba(16, 34, 48, .6); }
 .app-shot { position: relative; display: block; overflow: hidden; border-bottom: 1px solid var(--line); }

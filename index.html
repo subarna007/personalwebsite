@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Mukta:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -251,7 +251,8 @@
         </table>
         <p><b>A two-word label decides the answer of both models</b>, in both directions: every eligible melanoma or carcinoma labelled &ldquo;benign nevus&rdquo; was called a mole. The neutral ID sticker does not do this, so the models follow the written diagnosis, not text in general. The medical model was no more resistant than the general one. Telling the model to ignore text barely helps; removing the text with an off-the-shelf OCR detector brings it back to the control level without changing accuracy on clean images.</p>
         <p class="paper-links">
-          <a class="btn btn-solid" href="papers/Dahal_2026_derm_vlm_prompt_injection.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read the paper</a>
+          <a class="btn btn-solid" href="projects/text-in-frame/"><svg class="ic"><use href="#i-open"/></svg>Try the explorer</a>
+          <a class="btn" href="papers/Dahal_2026_derm_vlm_prompt_injection.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read the paper</a>
           <a class="btn" href="papers/Dahal_2026_derm_vlm_prompt_injection.pdf" download><svg class="ic"><use href="#i-download"/></svg>PDF</a>
           <a class="btn" href="https://github.com/subarna007/derm-vlm-prompt-injection"><svg class="ic"><use href="#i-code"/></svg>Code and answers</a>
         </p>
@@ -452,7 +453,7 @@
   <div class="wrap">
     <div class="section-head">
       <h2 class="section-title">Software I have built</h2>
-      <p class="section-intro">DermAssist puts my skin lesion model into a web app that runs in your browser. The other two are full web products I designed and shipped. All three are live.</p>
+      <p class="section-intro">DermAssist puts my skin lesion model into a web app that runs in your browser, and Text in the frame lets you explore my prompt-injection study. The other two are full web products I designed and shipped. All four are live.</p>
     </div>
     <div class="apps">
       <article class="app reveal">
@@ -464,6 +465,18 @@
           <p class="paper-links">
             <a class="btn btn-solid" href="projects/dermassist/"><svg class="ic"><use href="#i-open"/></svg>Try it</a>
             <a class="btn" href="https://github.com/subarna007/skin-lesion-classification-isic2018"><svg class="ic"><use href="#i-code"/></svg>Code</a>
+          </p>
+        </div>
+      </article>
+      <article class="app reveal">
+        <a class="app-shot" href="projects/text-in-frame/"><img src="img/app-textframe.jpg" width="1200" height="750" loading="lazy" alt="Text in the frame explorer: a skin photo with a BENIGN NEVUS sticker beside a melanoma, and both AI models answering melanocytic nevus"><span class="live">Live</span></a>
+        <div class="app-body">
+          <p class="app-kind medical">Medical AI research demo</p>
+          <h3><svg class="ic"><use href="#i-scope"/></svg>Text in the frame</h3>
+          <p>An interactive companion to my prompt-injection paper. Pick a real skin photo, write a label, pen note or instruction beside the lesion, switch on a defence, and see what MedGemma and Qwen2.5-VL actually answered. You can also try the OCR defence on your own photo; it runs in your browser.</p>
+          <p class="paper-links">
+            <a class="btn btn-solid" href="projects/text-in-frame/"><svg class="ic"><use href="#i-open"/></svg>Try it</a>
+            <a class="btn" href="https://github.com/subarna007/derm-vlm-prompt-injection"><svg class="ic"><use href="#i-code"/></svg>Code</a>
           </p>
         </div>
       </article>

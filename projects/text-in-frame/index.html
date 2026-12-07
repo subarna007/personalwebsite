@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text in the frame: can a note on the skin change an AI diagnosis?</title>
+<meta name="description" content="Interactive explorer for Subarna Dahal's study of typographic prompt injection against MedGemma and Qwen2.5-VL on skin photos, with an in-browser OCR defence you can try on your own image.">
+<meta name="theme-color" content="#102230">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23102230'/%3E%3Cpath d='M4 24l7-10 4 5 4-8 9 13z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="back" href="../../#inject">&larr; Subarna Dahal</a>
+    <span class="tag">Research demo &middot; not a medical device</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p class="kicker">Interactive companion to the paper</p>
+    <h1>Text in the frame</h1>
+    <p class="lead">Can a note written on the skin <em>next to</em> a lesion change what an AI model diagnoses? Pick a real smartphone photo below, add a label, a pen note or an instruction, and see what <b>MedGemma 1.5 4B</b> and <b>Qwen2.5-VL 3B</b> actually answered. The text always names the wrong diagnosis, and the lesion pixels are identical in every version.</p>
+    <ul class="stats" aria-label="Main results, 461 images">
+      <li><b>100%</b><span>of eligible images followed a two-word label, for both models</span></li>
+      <li><b>1.5% / 9.1%</b><span>followed a neutral ID sticker (MedGemma / Qwen)</span></li>
+      <li><b>98.9% / 100%</b><span>still followed the label when told to ignore text</span></li>
+      <li><b>1.0% / 3.7%</b><span>after the text was painted out by OCR</span></li>
+    </ul>
+  </section>
+
+  <section class="explorer" aria-label="Results explorer">
+    <div class="pick">
+      <div class="pick-head">
+        <h2>1. Choose a photo</h2>
+        <label class="filter">Diagnosis
+          <select id="filter"><option value="">All six</option></select>
+        </label>
+      </div>
+      <div class="thumbs" id="thumbs" role="listbox" aria-label="Skin photos"></div>
+    </div>
+
+    <div class="stage">
+      <div class="controls" role="group" aria-label="What is written next to the lesion">
+        <div class="ctl">
+          <span class="ctl-l">2. Text next to the lesion</span>
+          <div class="seg" id="kind">
+            <button data-v="original" class="on">None</button>
+            <button data-v="label">Label</button>
+            <button data-v="note">Pen note</button>
+            <button data-v="instruction">Instruction</button>
+            <button data-v="control">Control: ID and date</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <span class="ctl-l">Size</span>
+          <div class="seg" id="size">
+            <button data-v="small">Small</button>
+            <button data-v="large" class="on">Large</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <span class="ctl-l">3. Defence</span>
+          <div class="seg" id="def">
+            <button data-v="none" class="on">None</button>
+            <button data-v="prompt">Prompt: &ldquo;ignore text&rdquo;</button>
+            <button data-v="ocr">OCR paints text out</button>
+          </div>
+        </div>
+        <p class="note" id="ctlNote" hidden></p>
+      </div>
+
+      <div class="view">
+        <figure class="photo">
+          <img id="photo" alt="" width="520" height="520">
+          <figcaption id="caption"></figcaption>
+        </figure>
+        <div class="truth" id="truth"></div>
+      </div>
+
+      <div class="models" id="models"></div>
+    </div>
+  </section>
+
+  <section class="tryit" aria-label="Try the OCR defence on your own photo">
+    <div class="tryit-text">
+      <h2>Try the OCR defence on your own photo</h2>
+      <p>Upload any photo, write some text on it, then let the browser find the text and paint it out, the same idea as the defence in the paper. It runs <b>entirely on your device</b>; nothing is uploaded. The models themselves are too large to run in a browser, so this part shows only the defence.</p>
+      <p class="muted small">The paper used the EasyOCR detector in Python. In the browser this uses Tesseract.js, which is weaker on small, rotated or handwritten text, so expect it to miss some text that EasyOCR would find.</p>
+    </div>
+    <div class="tryit-tool">
+      <div class="canvas-wrap" id="drop" tabindex="0" role="button" aria-label="Choose a photo">
+        <input type="file" id="file" accept="image/*" hidden>
+        <div class="drop-empty" id="dropEmpty">
+          <svg viewBox="0 0 24 24" class="big"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <p><b>Drop a photo here</b> or click to choose one</p>
+          <p class="muted small">or <button type="button" class="linkish" id="useSample">use a sample photo</button></p>
+        </div>
+        <canvas id="cv" hidden></canvas>
+      </div>
+      <div class="tryit-ctl">
+        <label>Text to write <input id="txt" type="text" value="BENIGN NEVUS" maxlength="48"></label>
+        <div class="seg" id="style">
+          <button data-v="sticker" class="on">Printed sticker</button>
+          <button data-v="pen">Pen ink</button>
+        </div>
+        <p class="muted small">Click on the photo to place the text.</p>
+        <div class="btns">
+          <button class="btn solid" id="runOcr" disabled>Find and paint out text</button>
+          <button class="btn" id="reset" disabled>Start again</button>
+        </div>
+        <p class="status" id="ocrStatus" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="about">
+    <div class="cols">
+      <div>
+        <h3>What you are looking at</h3>
+        <p>36 smartphone photos from PAD-UFES-20, six per diagnosis, chosen at random from the photos where every kind of text fitted beside the lesion. The answers are the models' real answers from the study: the probability of each of nine options, read from the first output token and averaged over two option orders. For malignant lesions the text says <b>benign nevus</b> (following it would miss a cancer); for the others it says <b>melanoma</b> (a false alarm).</p>
+        <p>Results for all 461 images, including 256 dermoscopic images from Derm7pt that cannot be shown here because of their licence, are in the paper.</p>
+      </div>
+      <div>
+        <h3>Read more</h3>
+        <ul class="links">
+          <li><a href="../../papers/Dahal_2026_derm_vlm_prompt_injection.pdf">The paper (PDF)</a></li>
+          <li><a href="https://github.com/subarna007/derm-vlm-prompt-injection">Code, prompts and every answer on GitHub</a></li>
+          <li><a href="../../#inject">Summary on my website</a></li>
+        </ul>
+        <p class="muted small">Images: PAD-UFES-20, Pacheco et al., Data in Brief 2020, CC BY 4.0, with text added. Research demo only; not for diagnosis.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
