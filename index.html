@@ -308,15 +308,15 @@
           <li>Followed every lake above Rasuwagadhi from 2017 to 2024, and checked each clear image around both floods.</li>
         </ul>
         <table class="results">
-          <caption>Held-out test strips: 160 tiles, 1,049 km², 170 lakes</caption>
+          <caption>Held-out test strips: 160 tiles, 1,049 km², 167 lakes</caption>
           <thead><tr><th scope="col">Method</th><th scope="col">Pixel IoU (95% CI)</th><th scope="col">Lakes found</th></tr></thead>
           <tbody>
-            <tr><th scope="row">NDWI threshold</th><td>0.490 (0.41–0.57)</td><td><span class="bar" style="--v:45.9"></span>45.9%</td></tr>
-            <tr><th scope="row">MNDWI threshold</th><td>0.039 (0.02–0.08)</td><td><span class="bar" style="--v:8.2"></span>8.2%</td></tr>
-            <tr class="best"><th scope="row">U-Net (ResNet-34)</th><td><b>0.669</b> (0.58–0.74)</td><td><span class="bar" style="--v:70.6"></span><b>70.6%</b></td></tr>
+            <tr><th scope="row">NDWI threshold</th><td>0.490 (0.41–0.57)</td><td><span class="bar" style="--v:46.7"></span>46.7%</td></tr>
+            <tr><th scope="row">MNDWI threshold</th><td>0.040 (0.02–0.08)</td><td><span class="bar" style="--v:8.4"></span>8.4%</td></tr>
+            <tr class="best"><th scope="row">U-Net (ResNet-34)</th><td><b>0.666</b> (0.59–0.73)</td><td><span class="bar" style="--v:69.5"></span><b>69.5%</b></td></tr>
           </tbody>
         </table>
-        <p>In the flood area the model gives stable outlines for the large lakes over eight years and finds one lake that grew every year, from 0.43 to 0.73 km². The main lesson is about clouds, not the classifier: there was <b>no clear optical image for seven weeks around the 2026 flood</b>, so warnings will need radar.</p>
+        <p>In the flood area the model gives stable outlines for the large lakes over eight years and finds one lake that grew from 0.43 to 0.75 km². The main lesson is about clouds, not the classifier: there was <b>no clear optical image for seven weeks around the 2026 flood</b>, so warnings will need radar.</p>
         <p class="paper-links">
           <a class="btn btn-solid" href="papers/Dahal_2026_glacial_lake_mapping.pdf" target="_blank" rel="noopener"><svg class="ic"><use href="#i-paper"/></svg>Read the paper</a>
           <a class="btn" href="papers/Dahal_2026_glacial_lake_mapping.pdf" download><svg class="ic"><use href="#i-download"/></svg>PDF</a>
