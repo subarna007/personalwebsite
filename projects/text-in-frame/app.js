@@ -223,7 +223,12 @@
       const T = await loadTesseract();
       stat.textContent = "Looking for text…";
       const res = await T.recognize(cv, "eng");
-      const words = (res.data.words || []).filter((w) => w.confidence > 35 && w.text.replace(/[^A-Za-z0-9]/g, "").length >= 2);
+      // Tesseract also "reads" hair and skin texture; keep confident, word-like detections only
+      const words = (res.data.words || []).filter((w) => {
+        const t = w.text.trim(), core = t.replace(/[^A-Za-z0-9]/g, "");
+        const h = w.bbox.y1 - w.bbox.y0, wd = w.bbox.x1 - w.bbox.x0;
+        return w.confidence >= 70 && core.length >= 2 && core.length >= 0.7 * t.length && h >= 8 && wd >= h;
+      });
       if (!words.length) { stat.textContent = "No text found. Try larger or clearer text."; return; }
       const W = cv.width, H = cv.height, mask = new Uint8Array(W * H), P = 6;
       for (const w of words) {
