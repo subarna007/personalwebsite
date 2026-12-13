@@ -398,3 +398,11 @@ h3 { font-family: var(--display); font-weight: 600; }
 }
 .btn.orcid .ic, .footer-links a[href*="orcid"] .ic { color: #A6CE39; }
 .btn-icon.orcid:hover .ic { color: #7FA52A; }
+
+/* odd last app card spans the row, image beside text */
+@media (min-width: 761px) {
+  .apps > .app:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; }
+  .apps > .app:last-child:nth-child(odd) .app-shot { flex: 0 0 50%; border-bottom: 0; border-right: 1px solid var(--line); }
+  .apps > .app:last-child:nth-child(odd) .app-shot img { height: 100%; }
+  .apps > .app:last-child:nth-child(odd) .app-body { justify-content: center; }
+}
