@@ -1,6 +1,6 @@
 // Wordlab service worker: makes the app open offline once installed.
 // Bump VERSION whenever index.html changes so phones pick up the update.
-const VERSION = 'wordlab-v2';
+const VERSION = 'wordlab-v3';
 const CORE = ['./', './index.html', './defs.json', './manifest.webmanifest', './icons/icon.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
