@@ -1,0 +1,51 @@
+/* Shared look for the research demos: white page, near-black ink, green for anything you can press. */
+@font-face { font-family: "Anek"; src: url(../fonts/anek-latin.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: "Anek"; src: url(../fonts/anek-devanagari.woff2) format("woff2"); font-weight: 100 800; font-display: swap; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+@font-face { font-family: "Atkinson"; src: url(../fonts/atkinson-400.woff2?v=2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url(../fonts/atkinson-700.woff2) format("woff2"); font-weight: 600 700; font-display: swap; }
+:root {
+  --snow: #fff; --ice: #EFEEEA; --ink: #1B1A18; --ink-2: #66625B; --line: #DEDCD6;
+  --glacier: #14693D; --glacier-soft: #E2EFE6;
+  --display: "Atkinson", "Anek", system-ui, sans-serif; --sans: "Atkinson", "Anek", system-ui, sans-serif; --deva: "Anek", system-ui, sans-serif;
+}
+body { font-size: 16px; line-height: 1.55; }
+a { text-decoration-color: #14693D; text-decoration-thickness: 2px; }
+.top { background: #fff; color: var(--ink); border-bottom: 1px solid var(--line); }
+.back { color: var(--ink); }
+.back:hover { color: var(--glacier); }
+.tag { opacity: 1; color: var(--ink-2); font-size: 14px; }
+h1, h2, h3 { font-weight: 650; letter-spacing: -.01em; text-wrap: balance; }
+h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+h2 { font-size: 21px; }
+.intro { padding-top: 36px; }
+.lead { font-size: 17px; line-height: 1.5; max-width: 42em; }
+.warn { background: #FFF4D6; border: 0; color: #4A3600; border-radius: 10px; }
+.stats { gap: 24px; margin: 32px 0 12px; }
+.stats li { background: none; border: 0; border-top: 2px solid var(--ink); border-radius: 0; padding: 10px 0 0; }
+.stats b { font: 700 24px/1.15 var(--display); letter-spacing: -.02em; }
+.stats span { font-size: 14px; line-height: 1.35; display: block; margin-top: 4px; }
+.seg { border-radius: 10px; }
+.seg button { border-radius: 8px; min-height: 34px; }
+.seg button.on, .btn.solid, .btn-solid, .mic { background: var(--glacier); border-color: var(--glacier); color: #fff; }
+.btn, .btn-solid { border-radius: 10px; padding: 8px 14px; font-size: 15px; }
+.card, .side, .pick, .controls, .truth, .model { border-radius: 14px; }
+.about { padding-top: 36px; }
+.about p { font-size: 15px; }
+@media (max-width: 960px) { .explorer { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .stats { gap: 18px; }
+  .stats b { font-size: 21px; }
+  .view, .models, .tool { grid-template-columns: minmax(0, 1fr); }
+  .thumbs { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px; }
+  .thumbs button { flex: 0 0 68px; }
+  .ctl-l { min-width: 100%; }
+}
+/* sample images */
+.samples { margin-top: 14px; }
+.samples p { margin: 0 0 8px; font-size: 15px; }
+.samples div { display: flex; align-items: flex-start; gap: 10px; }
+.samples button { border: 0; padding: 0; background: none; font: 600 14px var(--sans); color: var(--ink); cursor: pointer; flex: 0 1 76px; min-width: 0; text-align: left; line-height: 1.2; }
+.samples img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 5px; }
+.samples button:hover img, .samples button.on img { outline: 3px solid var(--glacier); outline-offset: 2px; }
+.samples button:disabled { opacity: .5; cursor: progress; }
+.side .status { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }

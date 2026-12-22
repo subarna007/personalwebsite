@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nepali voice triage: can AI tell how urgent a health problem is?</title>
+<meta name="description" content="Interactive companion to Subarna Dahal's study of voice-based health triage in Nepali: speech recognition, an LLM and red-flag safety rules, tested on 150 labelled Nepali cases with simulated speech errors.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23CF2A1C'/%3E%3Cpath d='M16 7a4 4 0 0 1 4 4v5a4 4 0 0 1-8 0v-5a4 4 0 0 1 4-4zm-7 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V26h-2v-3.1A7 7 0 0 1 9 16z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="../demo.css?v=4">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="back" href="../../#triage">&larr; Subarna Dahal</a>
+    <span class="tag">Research demo &middot; not a medical device</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Nepali voice triage</h1>
+    <p class="lead">A person describes a health problem <b>out loud in Nepali</b>. Can an AI system say how urgently they need care, <em>emergency</em>, <em>see a health worker soon</em> or <em>manage at home</em>, without sending a real emergency home? I combined Whisper speech recognition, an LLM and simple red-flag safety rules, and tested them on 150 labelled Nepali cases, with simulated speech-recognition errors.</p>
+    <ul class="stats" id="stats" aria-label="Main results"></ul>
+  </section>
+
+  <section class="card try" aria-labelledby="try-h">
+    <div class="try-head">
+      <div>
+        <h2 id="try-h">Try the safety rules</h2>
+        <p class="muted small">Speak or type a problem in Nepali (Devanagari, romanized or mixed with English). What you type stays in your browser. This box runs only keyword rules, with extra phrases added after the study, and <b>it can still miss emergencies: if you are worried, call 102</b>. The language model needs a GPU, so its answers are shown for the test cases below.</p>
+      </div>
+    </div>
+    <div class="try-grid">
+      <div>
+        <div class="input-row">
+          <button class="mic" id="mic" type="button" aria-label="Speak in Nepali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm-6 9h2a4 4 0 0 0 8 0h2a6 6 0 0 1-5 5.9V21h-2v-3.1A6 6 0 0 1 6 12z"/></svg></button>
+          <textarea id="text" class="ne" rows="3" placeholder="जस्तै: मेरो बुबालाई छाती दुखिरहेको छ र पसिना आइरहेको छ।"></textarea>
+        </div>
+        <p class="small muted" id="micNote"></p>
+        <div class="chips" id="chips" aria-label="Examples"></div>
+        <button class="btn-solid" id="check" type="button">Check</button>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite">
+        <p class="muted">The result appears here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="res-h">
+    <div class="res-head">
+      <h2 id="res-h">Results</h2>
+      <div class="ctl-row">
+        <div class="seg" id="setSeg" role="group" aria-label="Case set">
+          <button data-v="dev" class="on">Development (120)</button>
+          <button data-v="heldout">Held-out (30)</button>
+        </div>
+        <div class="seg" id="werSeg" role="group" aria-label="Simulated speech-recognition error rate"></div>
+      </div>
+    </div>
+    <p class="small muted">Under-triage: the system chose a less urgent level than the label, for example "home" for an emergency. This is the error that matters most. Speech errors are simulated at the word error rate shown.</p>
+    <div class="table-wrap"><table class="results" id="resTable"></table></div>
+    <div class="chart-wrap">
+      <h3>Emergency recall as speech errors increase</h3>
+      <div id="chart"></div>
+    </div>
+  </section>
+
+  <section class="explorer" aria-label="Case explorer">
+    <div class="pick card">
+      <div class="pick-head">
+        <h2>Cases</h2>
+        <label class="filter">Label
+          <select id="fLabel"><option value="">All</option><option value="emergency">Emergency</option><option value="soon">Soon</option><option value="home">Home</option></select>
+        </label>
+        <label class="filter">Type
+          <select id="fType"><option value="">All</option><option>clear</option><option>negation</option><option>codemix</option><option>romanized</option><option>hard</option></select>
+        </label>
+      </div>
+      <ul class="case-list" id="caseList" role="listbox" aria-label="Cases"></ul>
+    </div>
+    <div class="detail card" id="detail" aria-live="polite"></div>
+  </section>
+
+  <section class="about">
+    <h2>About this study</h2>
+    <p>The labels were written by me following a fixed triage protocol adapted from WHO danger signs; they have not been checked by clinicians, and the cases are short written descriptions, not recordings of patients. Speech errors are simulated. This is a research prototype and must not be used for medical decisions. In an emergency in Nepal, call <b>102</b>.</p>
+    <p class="links"><a class="btn-solid" href="../../papers/Dahal_2026_nepali_voice_triage.pdf">Read the paper</a> <a class="btn" href="https://github.com/subarna007/nepali-voice-triage">Code and data</a></p>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">Subarna Dahal &middot; 2026</div></footer>
+<script src="redflags.js?v=1"></script>
+<script src="live-rules.js?v=2"></script>
+<script src="app.js?v=7"></script>
+</body>
+</html>
