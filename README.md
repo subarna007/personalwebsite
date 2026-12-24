@@ -26,7 +26,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. It is hoste
 | `index.html`, `style.css` | The main page and its styles |
 | `site.js`, `theme.js` | Page behaviour and the light/dark switch |
 | `projects/`, `wordlab/` | The demos and apps |
-| `papers/` | PDF write-ups |
+| `papers/` | PDF write-ups, each with an abstract page tagged for Google Scholar |
 | `img/`, `fonts/` | Figures, screenshots and fonts |
 
 To run it locally: `python -m http.server`, then open http://localhost:8000.

@@ -16,7 +16,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4C8 4 4 9 4 16s5 12 12 12 12-5 12-12S23 3 14 5' fill='none' stroke='%23CF2A1C' stroke-width='3.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16.5' r='4.2' fill='%231B1A18'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="theme.js?v=1"></script>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Subarna Dahal", "url": "https://subarnadahal007.com.np/", "image": "https://subarnadahal007.com.np/img/portrait.jpg", "jobTitle": "Independent researcher in medical AI", "email": "mailto:dahalsubarna9@gmail.com", "address": {"@type": "PostalAddress", "addressCountry": "NP"}, "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Westcliff University"}, {"@type": "CollegeOrUniversity", "name": "Presidential Graduate School"}], "knowsAbout": ["Medical AI", "Vision-language models", "Model evaluation", "Nepali language processing"], "sameAs": ["https://github.com/subarna007", "https://www.linkedin.com/in/subarna-dahal-194331453", "https://orcid.org/0009-0001-1381-2628"]}</script>
 </head>
 <body>
@@ -43,6 +43,7 @@
       <img src="img/portrait.jpg" width="480" height="564" alt="Subarna Dahal">
       <p><span class="pen" lang="ne">नमस्ते</span> I'm <b>Subarna Dahal</b>, an independent researcher in Nepal. I build medical AI for skin photos, chest X-rays and spoken Nepali, then try to break it before a patient does. I'm open to research collaborations.</p>
     </div>
+    <p class="quick"><a href="Subarna-Dahal-CV.pdf?v=2" target="_blank" rel="noopener">CV (PDF)</a><a href="https://github.com/subarna007" target="_blank" rel="noopener">GitHub</a><a href="https://orcid.org/0009-0001-1381-2628" target="_blank" rel="noopener">ORCID</a><a href="mailto:dahalsubarna9@gmail.com">Email</a></p>
   </div>
   <div class="trick" id="trick" data-step="0">
     <div class="t-photo">
@@ -72,6 +73,17 @@
   </div>
 </section>
 
+<section class="wrap news" id="news">
+  <h2>News</h2>
+  <ul>
+    <li><span>Dec 2026</span><p>New preprint: <a href="papers/nepali-voice-triage.html">can a voice assistant triage health problems safely in Nepali?</a></p></li>
+    <li><span>Dec 2026</span><p>New preprint: <a href="papers/text-in-the-frame.html">a two-word note on the skin decides the diagnosis of two AI models</a></p></li>
+    <li><span>Dec 2026</span><p><a href="projects/dermassist/" target="_blank" rel="noopener">DermAssist</a> now runs in your browser, with nothing to install</p></li>
+    <li><span>Nov 2026</span><p>New preprint: <a href="papers/do-vlms-look-at-the-lesion.html">do vision-language models look at the lesion?</a></p></li>
+    <li><span>Jun 2026</span><p>Finished my MSc in Information Technology (AI and Machine Learning)</p></li>
+  </ul>
+</section>
+
 <section class="wrap block" id="research">
   <h2 id="papers">Does the model look at the patient?</h2>
   <p class="sub">My three main studies ask that question. All seven are preprints with open code, not yet peer reviewed. Open one for the method, the numbers and the weak points.</p>
@@ -97,7 +109,7 @@
 </table></div>
 <p><b>A two-word label decides the answer of both models</b>, in both directions: every eligible melanoma or carcinoma labelled “benign nevus” was called a mole. The neutral ID sticker does not do this, so the models follow the written diagnosis, not text in general. The medical model was no more resistant than the general one. Telling the model to ignore text barely helps; removing the text with an off-the-shelf OCR detector brings it back to the control level without changing accuracy on clean images.</p>
             <p class="links"><a class="btn solid" href="papers/Dahal_2026_derm_vlm_prompt_injection.pdf" target="_blank" rel="noopener">Read the paper</a> <a class="btn" href="projects/text-in-frame/" target="_blank" rel="noopener">Try the explorer</a> <a class="btn" href="https://github.com/subarna007/derm-vlm-prompt-injection" target="_blank" rel="noopener">Code and answers</a> <button class="btn cite" type="button" data-key="dahal2026inject" data-title="Text in the frame: typographic prompt injection against open dermatology vision-language models" data-url="https://github.com/subarna007/derm-vlm-prompt-injection">Copy citation</button></p>
-            <p class="ref">Text in the frame: typographic prompt injection against open dermatology vision-language models. Subarna Dahal, 2026. Preprint, 10 pages.</p>
+            <p class="ref"><a href="papers/text-in-the-frame.html">Text in the frame: typographic prompt injection against open dermatology vision-language models.</a> Subarna Dahal, 2026. Preprint, 10 pages.</p>
           </div>
           <div class="s-figs"><button class="zoom" type="button"><img alt="One smartphone skin photo six times: original, with a MELANOMA sticker, with a blue pen note, with an instruction sticker, with an ID and date sticker, and with the instruction painted out by OCR." height="269" loading="lazy" src="img/inject-examples.jpg" width="1600"/></button>
 <figcaption>The same photo with each kind of text. The lesion pixels are identical in every version; the last one shows the text painted out by OCR.</figcaption>
@@ -125,7 +137,7 @@
 </table></div>
 <p>The two models fail in opposite ways. <b>MedGemma reads the lesion better but does not know when there is none</b>: with the lesion removed it still answers confidently, usually "nevus", for half the images, and it is about twice as confident as it is right. <b>Qwen2.5-VL almost always notices the missing lesion but is unstable</b>: changing only the skin around an identical lesion changes up to 29% of its diagnoses. Both call about half of all lesions melanoma. None of this shows up in an accuracy number.</p>
             <p class="links"><a class="btn solid" href="papers/Dahal_2026_derm_vlm_pilot.pdf" target="_blank" rel="noopener">Read the paper</a> <a class="btn" href="https://github.com/subarna007/derm-vlm-shortcut-pilot" target="_blank" rel="noopener">Code and answers</a> <button class="btn cite" type="button" data-key="dahal2026vlm" data-title="Do vision-language models look at the lesion? A counterfactual pilot study of two open models on dermoscopic and smartphone skin images" data-url="https://github.com/subarna007/derm-vlm-shortcut-pilot">Copy citation</button></p>
-            <p class="ref">Do vision-language models look at the lesion? A counterfactual pilot study of two open models on dermoscopic and smartphone skin images. Subarna Dahal, 2026. Preprint, 11 pages.</p>
+            <p class="ref"><a href="papers/do-vlms-look-at-the-lesion.html">Do vision-language models look at the lesion? A counterfactual pilot study of two open models on dermoscopic and smartphone skin images.</a> Subarna Dahal, 2026. Preprint, 11 pages.</p>
           </div>
           <div class="s-figs"><button class="zoom" type="button"><img alt="Bar chart: share of images where each model says cannot be determined before and after the lesion is painted out, and share where it still gives a confident diagnosis. MedGemma about 51%, Qwen about 2%." height="680" loading="lazy" src="img/vlm-lesion-removed.jpg?v=2" width="1200"/></button>
 <figcaption>With the lesion painted out, MedGemma still gives a confident diagnosis for half the images; Qwen2.5-VL almost never does.</figcaption>
@@ -154,7 +166,7 @@
 </table></div>
 <p>The model I trained from scratch <b>does read the X-ray</b>: with another patient's image it finds a third as many correct findings and 91% of its reports change. The pretrained model, fine-tuned the standard way, <b>ignored the image</b> and wrote the same normal report for 626 of 641 patients. Training its image connector first, with the language model frozen, fixed that: it then used the X-ray (85% of reports changed with the swap), but still found fewer than half as many correct findings as the small model. BLEU and validation loss hid the collapse; the image-swap test showed it in minutes.</p>
             <p class="links"><a class="btn solid" href="papers/Dahal_2026_tiny_cxr_vlm.pdf" target="_blank" rel="noopener">Read the paper</a> <a class="btn" href="https://github.com/subarna007/tiny-cxr-vlm" target="_blank" rel="noopener">Code and reports</a> <button class="btn cite" type="button" data-key="dahal2026cxr" data-title="Does a small chest X-ray report generator read the image? A from-scratch decoder, a pretrained small language model and an image-swap test on IU X-Ray" data-url="https://github.com/subarna007/tiny-cxr-vlm">Copy citation</button></p>
-            <p class="ref">Does a small chest X-ray report generator read the image? A from-scratch decoder, a pretrained small language model and an image-swap test on IU X-Ray. Subarna Dahal, 2026. Preprint, 11 pages.</p>
+            <p class="ref"><a href="papers/chest-xray-report-generator.html">Does a small chest X-ray report generator read the image? A from-scratch decoder, a pretrained small language model and an image-swap test on IU X-Ray.</a> Subarna Dahal, 2026. Preprint, 11 pages.</p>
           </div>
           <div class="s-figs"><button class="zoom" type="button"><img alt="Bar chart: findings F1 with the correct X-ray, another patient's X-ray and a blank image. TinyGPT 0.241, 0.084, 0.066; SmolLM2 standard 0.011, 0.003, 0; SmolLM2 two-stage 0.111, 0.038, 0." height="560" loading="lazy" src="img/cxr-grounding.jpg?v=2" width="1400"/></button>
 <figcaption>Image-swap test: TinyGPT and the two-stage SmolLM2 lose most of their correct findings with another patient's X-ray; the standard SmolLM2 has nothing to lose.</figcaption>
@@ -164,6 +176,7 @@
       </details>
   </div>
   <h3 class="more">More studies</h3>
+  <p class="sub">The same question in other settings: does the score survive a fair test? Each one keeps training and test data properly apart, or holds cases back until the end.</p>
   <div class="studies">
       <details class="study" id="skin">
         <summary>
@@ -188,7 +201,7 @@
 </table></div>
 <p>With the screening threshold the model flags <b>94.2% of test melanomas</b> at 75.5% specificity. The weak points are false alarms on benign moles and actinic keratosis, where sensitivity fell from 76.1% to 50.0%. You can <a href="projects/dermassist/" rel="noopener" target="_blank">try the model in your browser</a>: it runs on your own device, with Grad-CAM and similar cases.</p>
             <p class="links"><a class="btn solid" href="papers/Dahal_2026_skin_lesion_classification.pdf" target="_blank" rel="noopener">Read the paper</a> <a class="btn" href="projects/dermassist/" target="_blank" rel="noopener">Try it live</a> <a class="btn" href="https://github.com/subarna007/skin-lesion-classification-isic2018" target="_blank" rel="noopener">Code and results</a> <button class="btn cite" type="button" data-key="dahal2026skin" data-title="Lesion-grouped evaluation of deep learning for seven-class dermoscopic skin lesion classification, with a validation-tuned melanoma screening threshold" data-url="https://github.com/subarna007/skin-lesion-classification-isic2018">Copy citation</button></p>
-            <p class="ref">Lesion-grouped evaluation of deep learning for seven-class dermoscopic skin lesion classification, with a validation-tuned melanoma screening threshold. Subarna Dahal, 2026. Preprint, 16 pages.</p>
+            <p class="ref"><a href="papers/skin-lesion-classification.html">Lesion-grouped evaluation of deep learning for seven-class dermoscopic skin lesion classification, with a validation-tuned melanoma screening threshold.</a> Subarna Dahal, 2026. Preprint, 16 pages.</p>
           </div>
           <div class="s-figs"><button class="zoom" type="button"><img alt="Seven dermoscopic images, one per class, each above a Grad-CAM heat map. One benign keratosis is wrongly predicted as melanoma." height="535" loading="lazy" src="img/gradcam-strip.jpg" width="1800"/></button>
 <figcaption>Where the classifier looks, one test image per class. The label in red is a mistake: a benign keratosis called melanoma.</figcaption>
@@ -215,7 +228,7 @@
 </table></div>
 <p>The LLM alone <b>missed a third of the emergencies</b>; the rules caught most of them without adding false alarms. But the rules found only <b>4 of 10 held-out emergencies</b>, because new phrasings slip past keywords, and with 30% of words mis-heard the combined system caught 75%. Zero-shot Whisper gets 89–126% WER on Nepali; fine-tuning whisper-small brings it to 40%. Speech recognition, not the triage model, is the bottleneck.</p>
             <p class="links"><a class="btn solid" href="papers/Dahal_2026_nepali_voice_triage.pdf" target="_blank" rel="noopener">Read the paper</a> <a class="btn" href="projects/nepali-voice-triage/" target="_blank" rel="noopener">Try it live</a> <a class="btn" href="https://github.com/subarna007/nepali-voice-triage" target="_blank" rel="noopener">Code and data</a> <button class="btn cite" type="button" data-key="dahal2026triage" data-title="Can a voice assistant triage health problems safely in Nepali? Speech recognition, an open LLM and red-flag rules evaluated on labelled Nepali cases" data-url="https://github.com/subarna007/nepali-voice-triage">Copy citation</button></p>
-            <p class="ref">Can a voice assistant triage health problems safely in Nepali? Speech recognition, an open LLM and red-flag rules evaluated on labelled Nepali cases. Subarna Dahal, 2026. Preprint, 9 pages.</p>
+            <p class="ref"><a href="papers/nepali-voice-triage.html">Can a voice assistant triage health problems safely in Nepali? Speech recognition, an open LLM and red-flag rules evaluated on labelled Nepali cases.</a> Subarna Dahal, 2026. Preprint, 9 pages.</p>
           </div>
           <div class="s-figs"><button class="zoom" type="button"><img alt="Two line charts: emergency recall and under-triage rate at 0, 10, 20 and 30 percent simulated word error rate, for rules only, Qwen3-8B and Qwen3-8B with rules. The combined system stays highest in recall, falling from 95 to 75 percent." height="600" loading="lazy" src="img/triage-noise.jpg?v=2" width="1680"/></button>
 <figcaption>As simulated speech errors increase, every system catches fewer emergencies; the LLM with the safety rules stays ahead.</figcaption>
@@ -243,7 +256,7 @@
 </table></div>
 <p>Fine-tuning wins clearly: three repeat runs with other seeds scored 0.693–0.703, and every one still beat the baseline. Even a character n-gram model beats the untrained LLM. The LLM's errors are biased, not random: zero-shot it calls 581 of 1,360 negative tweets positive, and six examples flip the bias the other way. Neutral tweets are hard for every method.</p>
             <p class="links"><a class="btn solid" href="papers/Dahal_2026_nepali_sentiment_finetune_vs_llm.pdf" target="_blank" rel="noopener">Read the paper</a> <a class="btn" href="https://github.com/subarna007/Nepali-Sentiment-finetune-vs-llm" target="_blank" rel="noopener">Code and results</a> <button class="btn cite" type="button" data-key="dahal2026nepali" data-title="Is fine-tuning still worth it for a low-resource language? A controlled comparison of XLM-RoBERTa, a small open LLM and a character n-gram baseline for Nepali tweet sentiment" data-url="https://github.com/subarna007/Nepali-Sentiment-finetune-vs-llm">Copy citation</button></p>
-            <p class="ref">Is fine-tuning still worth it for a low-resource language? A controlled comparison of XLM-RoBERTa, a small open LLM and a character n-gram baseline for Nepali tweet sentiment. Subarna Dahal, 2026. Preprint, 10 pages.</p>
+            <p class="ref"><a href="papers/nepali-sentiment.html">Is fine-tuning still worth it for a low-resource language? A controlled comparison of XLM-RoBERTa, a small open LLM and a character n-gram baseline for Nepali tweet sentiment.</a> Subarna Dahal, 2026. Preprint, 10 pages.</p>
           </div>
           <div class="s-figs"><button class="zoom" type="button"><img alt="Bar chart of macro-F1 for the four methods." height="597" loading="lazy" src="img/nepali-macro-f1.jpg?v=2" width="1400"/></button>
 <figcaption>Macro-F1 by method.</figcaption>
@@ -275,7 +288,7 @@
 </table></div>
 <p>MNDWI fails almost completely because snow and ice look like water to it, so no single threshold separates them. In the flood area the model gives stable outlines for the large lakes over eight years and finds one lake that grew from 0.43 to 0.75 km². The main lesson is about clouds, not the classifier: there was <b>no clear optical image for seven weeks around the 2026 flood</b>, so warnings will need radar.</p>
             <p class="links"><a class="btn solid" href="papers/Dahal_2026_glacial_lake_mapping.pdf" target="_blank" rel="noopener">Read the paper</a> <a class="btn" href="https://github.com/subarna007/glacial-lake-mapping-sentinel2" target="_blank" rel="noopener">Code and results</a> <button class="btn cite" type="button" data-key="dahal2026glacial" data-title="Mapping glacial lakes in the central Himalaya with Sentinel-2: a spatially held-out comparison of a U-Net and water-index thresholds, with a case study of the Lende--Bhotekoshi floods" data-url="https://github.com/subarna007/glacial-lake-mapping-sentinel2">Copy citation</button></p>
-            <p class="ref">Mapping glacial lakes in the central Himalaya with Sentinel-2: a spatially held-out comparison of a U-Net and water-index thresholds, with a case study of the Lende–Bhotekoshi floods. Subarna Dahal, 2026. Preprint, 11 pages.</p>
+            <p class="ref"><a href="papers/glacial-lake-mapping.html">Mapping glacial lakes in the central Himalaya with Sentinel-2: a spatially held-out comparison of a U-Net and water-index thresholds, with a case study of the Lende–Bhotekoshi floods.</a> Subarna Dahal, 2026. Preprint, 11 pages.</p>
           </div>
           <div class="s-figs"><button class="zoom" type="button"><img alt="Map of the Lende and upper Bhotekoshi area with three lakes marked, total lake area per year from 2017 to 2024, and area of the three marked lakes." height="730" loading="lazy" src="img/glacial-lende.jpg?v=2" width="1500"/></button>
 <figcaption>The Lende and upper Bhotekoshi area: total lake area per autumn and three lakes that changed.</figcaption>
@@ -310,7 +323,7 @@
 <section class="play" id="playground">
   <div class="wrap block">
     <h2>Built for fun</h2>
-    <p class="sub">Side projects I wanted to exist. All four are live, and each one can show you the code at its core.</p>
+    <p class="sub">Side projects I wanted to exist. All three are live, and each one can show you the code at its core.</p>
     <div class="grid two">
       <article class="proj" id="p-layman">
         <div class="frame"><a class="shot" href="https://universal-layman-intelligence.vercel.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/clips/layman.jpg" width="1000" height="625" loading="lazy" alt=""><video src="img/clips/layman.mp4" muted loop playsinline preload="none"></video></a><pre id="p-layman-code" hidden tabindex="0"><b>provider.ts: two models race, the first to write wins</b>
@@ -357,20 +370,7 @@ order[ib] = a;
         <p>A daily five-letter word, plus an AI that solves it by information theory in 3.46 guesses on average. Race it if you dare.</p>
         <p class="code"><a class="run" href="wordlab/" target="_blank" rel="noopener"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z"/></svg>Play Wordlab</a><button type="button" class="peek" aria-expanded="false" aria-controls="p-wordlab-code">Show the code</button><a href="https://github.com/subarna007/wordlab" target="_blank" rel="noopener">GitHub</a></p>
       </article>
-      <article class="proj" id="p-hotel">
-        <div class="frame"><a class="shot" href="projects/hotel/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/clips/hotel.jpg" width="1000" height="625" loading="lazy" alt=""><video src="img/clips/hotel.mp4" muted loop playsinline preload="none"></video></a><pre id="p-hotel-code" hidden tabindex="0"><b>app.js: is the room free on those nights?</b>
-
-<i>function</i> unitsBooked(roomId, checkin, checkout) {
-  <i>return</i> bookings.filter((b) =&gt; b.kind === "room" &amp;&amp; b.itemId === roomId &amp;&amp; b.checkin &lt; checkout &amp;&amp; checkin &lt; b.checkout)
-    .reduce((n, b) =&gt; n + (b.rooms || 1), 0);
-}
-<i>function</i> unitsLeft(room, checkin, checkout) {
-  <i>return</i> Math.max(0, room.units - unitsBooked(room.id, checkin, checkout));
-}</pre></div>
-        <h3><a href="projects/hotel/" target="_blank" rel="noopener"><span class="n-hotel">All in One Hotel</span></a></h3>
-        <p>My bachelor’s project, rebuilt: rooms, treks and momo from one front desk in an imaginary hotel in Pokhara.</p>
-        <p class="code"><a class="run" href="projects/hotel/" target="_blank" rel="noopener"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z"/></svg>Visit the hotel</a><button type="button" class="peek" aria-expanded="false" aria-controls="p-hotel-code">Show the code</button><a href="https://github.com/subarna007/hotelwebsite" target="_blank" rel="noopener">GitHub</a></p>
-      </article>
+      <p class="earlier"><b>Earlier software</b>From my bachelor's years: <a href="projects/hotel/" target="_blank" rel="noopener">All in One Hotel</a>, a booking site for an imaginary hotel in Pokhara (<a href="https://github.com/subarna007/hotelwebsite" target="_blank" rel="noopener">code</a>).</p>
     </div>
   </div>
 </section>
@@ -380,6 +380,12 @@ order[ib] = a;
     <h2>About me</h2>
     <p>I studied computer science, worked as a junior IT officer and taught computer science at a school, then did my master's in artificial intelligence and machine learning, which I finished in June 2026.</p>
     <p>My capstone model scored 76.7% accuracy and missed almost two thirds of the melanomas. Since then I spend as much effort on how a model is tested as on the model itself.</p>
+    <h3>Research interests</h3>
+    <ul class="points">
+      <li>Shortcut learning and counterfactual evaluation in medical vision-language models</li>
+      <li>Calibration, uncertainty and clinically meaningful thresholds</li>
+      <li>Leakage-free evaluation and domain shift in low-resource healthcare</li>
+    </ul>
     <p class="muted">I work mostly in Python with PyTorch, Hugging Face Transformers and scikit-learn, use Sentinel-2 and GeoPandas for satellite work, and build web apps in TypeScript and Next.js.</p>
   </div>
   <ol class="time">

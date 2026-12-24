@@ -13,7 +13,6 @@
 @font-face { font-family: "Kalam"; src: url(fonts/kalam-namaste.woff2) format("woff2"); font-display: swap; unicode-range: U+0900-097F; }
 @font-face { font-family: "T Layman"; src: url(fonts/t-layman.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: "T FPL"; src: url(fonts/t-fpl.woff2) format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "T Hotel"; src: url(fonts/t-hotel.woff2) format("woff2"); font-display: swap; }
 :root { --serif: "Source Serif", Georgia, serif; --mono: "JetBrains Mono", ui-monospace, monospace; --pen: "Kalam", cursive; --ink: #1b1a18; --soft: #66625b; --line: #dedcd6; --wash: #f3f2ef; --red: #cf2a1c; --green: #14693d; --paper: #fff; --edge: #c9c6be; --gold: #e2a100; --clinic: #e8f0e6; --clinic-soft: #4f5b4d; --clinic-line: #cbd8c8; --night: #181715; --bad: #cf2a1c; }
 [data-theme="dark"] { color-scheme: dark; --ink: #f1eee6; --soft: #aea99d; --line: #37342e; --wash: #24221e; --red: #ff6d58; --bad: #ff6d58; --green: #5fcb92; --paper: #151412; --edge: #4a463e; --gold: #ffc43d; --clinic: #17211a; --clinic-soft: #a3b3a4; --clinic-line: #2f3d32; --night: #0b0a09; }
 * { box-sizing: border-box; }
@@ -62,6 +61,9 @@ h1 { font-size: clamp(31px, 3.7vw, 46px); line-height: 1.08; font-weight: 700; l
 .me img { width: 80px; border-radius: 12px; flex: none; }
 .me p { font-size: 16px; line-height: 1.5; }
 
+.quick { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 20px; font-size: 15px; font-weight: 600; }
+.quick a { padding: 6px 0; }
+
 .trick { display: grid; gap: 12px; }
 .pen { font-family: var(--pen); color: var(--red); }
 .me .pen { display: block; font-size: 25px; line-height: 1.25; }
@@ -90,6 +92,13 @@ h1 { font-size: clamp(31px, 3.7vw, 46px); line-height: 1.08; font-weight: 700; l
 .block { padding-block: 64px; }
 h2 { font-size: clamp(25px, 2.5vw, 31px); line-height: 1.15; font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
 .sub { margin-top: 8px; font-size: 16px; color: var(--soft); max-width: 38em; }
+
+/* news */
+.news { display: grid; grid-template-columns: 200px 1fr; gap: 28px; padding-block: 26px 0; border-top: 1px solid var(--line); }
+.news h2 { font-size: 22px; }
+.news ul { list-style: none; padding: 0; }
+.news li { display: grid; grid-template-columns: 84px 1fr; gap: 14px; padding: 5px 0; }
+.news li span { color: var(--soft); font: 500 14px/1.75 var(--mono); letter-spacing: -.03em; }
 
 /* studies */
 .studies { margin-top: 26px; border-top: 1.5px solid var(--ink); }
@@ -157,7 +166,6 @@ figcaption { font-size: 14px; line-height: 1.4; color: var(--soft); margin-botto
 #p-layman .run { --go: #ffe45c; --on: #1b1a18; }
 #p-fpl .run { --go: #127a45; }
 #p-wordlab .run { --go: #f1eee6; --on: #1b1a18; }
-#p-hotel .run { --go: #c01f58; }
 .proj .code { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin-top: 14px; font: 500 14px var(--mono); }
 .code a { color: var(--soft); text-decoration-color: var(--line); padding: 6px 0; }
 
@@ -182,7 +190,8 @@ pre i { font-style: normal; color: #ffc43d; }
 pre em { font-style: normal; color: #918c80; }
 .n-layman { font: 800 24px/1.1 "T Layman", sans-serif; letter-spacing: -.02em; color: #16181d; background: #ffe45c; padding: 1px 9px 2px; border-radius: 5px 9px 6px 10px; }
 .n-fpl { font: 700 28px/1 "T FPL", sans-serif; letter-spacing: 0; }
-.n-hotel { font: 400 23px/1.1 "T Hotel", serif; letter-spacing: 0; }
+.earlier { align-self: start; border-top: 1px solid #57534a; padding-top: 14px; color: #a9a59b; }
+.earlier b { display: block; color: #f4f2ec; margin-bottom: 4px; }
 .n-word { display: inline-flex; gap: 4px; }
 .n-word i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 5px; font: 800 14px/1 var(--mono); color: #fff; background: #44413a; }
 .n-word .g { background: #3fa35b; } .n-word .y { background: #b8921c; }
@@ -203,6 +212,16 @@ pre em { font-style: normal; color: #918c80; }
 .about, .about h2 { font-family: "Zilla", serif; font-size: 17px; line-height: 1.5; }
 .about h2 { font-size: 29px; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; }
 .about b { font-weight: 600; }
+.about h3 { font: 600 19px/1.3 "Zilla", serif; margin-top: 22px; }
+.about .points { padding-left: 1.1em; margin: 8px 0 18px; }
+.about .points li { margin-top: 5px; }
+/* a page per paper, tagged so Google Scholar can read it */
+.paper { max-width: 760px; padding-block: 48px 80px; font-family: var(--serif); line-height: 1.65; }
+.paper h1 { font: 600 clamp(25px, 3vw, 34px)/1.2 var(--serif); letter-spacing: -.018em; text-wrap: balance; }
+.paper h2 { font: 600 21px/1.3 var(--serif); margin-top: 34px; }
+.paper p { margin-top: 14px; }
+.paper .by { color: var(--soft); }
+.paper .links { font-family: "Anek", sans-serif; margin-top: 18px; }
 /* research: the journal. */
 #research > h2, #research > .sub { font-family: var(--serif); }
 #research > h2 { font-weight: 600; letter-spacing: -.018em; }
@@ -244,6 +263,7 @@ footer a, footer a:hover { color: var(--ink); text-decoration-color: var(--ink);
   .s-num b, .lead .s-num b { font-size: 18px; white-space: nowrap; }
   .s-num span { margin: 0; }
 }
+@media (max-width: 900px) { .news { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 @media (max-width: 560px) {
   html { scroll-padding-top: 96px; }
   .top .wrap { flex-wrap: wrap; height: auto; padding: 10px 0 0; }
