@@ -1,10 +1,13 @@
 /* Keeps every file on the device so the game opens with no internet. Change V after an update.
    Other apps on this site may clear all caches, so missing files are put back on each visit. */
-const V = 'chess-2', F = ['./', 'index.html', 'chess.js', 'engine.js', 'logic.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
-async function fill() {
-  const c = await caches.open(V), miss = [];
-  for (const f of F) if (!(await c.match(f))) miss.push(new Request(f, { cache: 'reload' }));
-  if (miss.length) await c.addAll(miss);
+const V = 'chess-3', F = ['./', 'index.html', 'chess.js', 'engine.js', 'logic.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
+async function fill() { // ?V skips old copies that the web host may still be handing out
+  const c = await caches.open(V);
+  await Promise.all(F.map(async f => {
+    if (await c.match(f)) return;
+    const r = await fetch(`${f}?${V}`, { cache: 'reload' }); if (!r.ok) throw new Error(f);
+    await c.put(f, r);
+  }));
 }
 self.addEventListener('install', e => e.waitUntil(fill().then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x.startsWith('chess-')).map(x => caches.delete(x)))).then(() => self.clients.claim())));
