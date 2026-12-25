@@ -1,0 +1,394 @@
+/* Chess logic that has no screen code: engine, bot levels, openings, move explanations, review.
+   Uses window.ChessLib (chess.js) and window.SF_JS / window.SF_WASM (Stockfish, base64). */
+const { Chess } = ChessLib;
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const VAL = { p: 100, n: 300, b: 310, r: 500, q: 900, k: 10000 };
+const NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+const FILES = 'abcdefgh';
+const other = c => (c === 'w' ? 'b' : 'w');
+const cname = c => (c === 'w' ? 'White' : 'Black');
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+/* ---------- engine: one Stockfish worker, one job at a time ---------- */
+class Engine {
+  constructor() {
+    this.queue = []; this.cur = null; this.opt = {}; this.failed = false;
+    const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    try {
+      // The worker carries its own copy of the wasm, so nothing is ever downloaded.
+      const pre = `{const B=Uint8Array.from(atob("${SF_WASM}"),c=>c.charCodeAt(0));self.fetch=()=>Promise.resolve(new Response(B,{headers:{'content-type':'application/wasm'}}))}\n`;
+      this.w = new Worker(URL.createObjectURL(new Blob([pre, bytes(SF_JS)], { type: 'text/javascript' })));
+      this.w.onmessage = e => this.line(String(e.data));
+      this.w.onerror = e => { this.failed = true; this.onfail && this.onfail(e.message); };
+      this.w.postMessage('uci'); this.set('Hash', 32);
+    } catch (e) { this.failed = true; setTimeout(() => this.onfail && this.onfail(e.message)); }
+  }
+  set(k, v) { if (this.opt[k] !== v) { this.opt[k] = v; this.w.postMessage(`setoption name ${k} value ${v}`); } }
+  /* job: {fen, moves?, depth?, time?, multi?, elo?, bg?, onInfo?}. A background job gives way to anything else. */
+  run(job) {
+    return new Promise(res => {
+      job.res = res; job.lines = [];
+      if (job.bg) this.queue.push(job);
+      else { const i = this.queue.findIndex(j => j.bg); i < 0 ? this.queue.push(job) : this.queue.splice(i, 0, job); }
+      if (this.cur && this.cur.bg) this.stop(this.cur);
+      this.next();
+    });
+  }
+  stop(j) { j.aborted = true; this.w.postMessage('stop'); }
+  cancel(test = () => true) {
+    this.queue = this.queue.filter(j => { if (test(j)) { j.res({ best: null, lines: [], aborted: true }); return false; } return true; });
+    if (this.cur && test(this.cur) && !this.cur.aborted) this.stop(this.cur);
+  }
+  next() {
+    if (this.cur || !this.queue.length || this.failed) return;
+    const j = this.cur = this.queue.shift();
+    this.set('UCI_LimitStrength', !!j.elo); if (j.elo) this.set('UCI_Elo', j.elo);
+    this.set('MultiPV', j.multi || 1);
+    j.stm = j.fen.split(' ')[1]; if (j.moves && j.moves.length % 2) j.stm = other(j.stm);
+    this.w.postMessage(`position fen ${j.fen}${j.moves && j.moves.length ? ' moves ' + j.moves.join(' ') : ''}`);
+    this.w.postMessage(`go${j.depth ? ' depth ' + j.depth : ''}${j.time ? ' movetime ' + j.time : ''}`);
+  }
+  line(s) {
+    const j = this.cur; if (!j) return;
+    if (s.startsWith('info') && s.includes(' pv ') && !/bound/.test(s)) {
+      const g = r => { const m = s.match(r); return m && +m[1]; };
+      const sg = j.stm === 'w' ? 1 : -1, cp = g(/score cp (-?\d+)/), mate = g(/score mate (-?\d+)/), k = (g(/multipv (\d+)/) || 1) - 1;
+      j.lines[k] = { depth: g(/ depth (\d+)/), pv: s.split(' pv ')[1].trim().split(' '), cp: cp === null ? null : cp * sg, mate: mate === null ? null : mate * sg };
+      if (j.onInfo && !j.aborted) j.onInfo(j.lines.filter(Boolean));
+    } else if (s.startsWith('bestmove')) {
+      const b = s.split(' ')[1]; this.cur = null;
+      j.res({ best: b === '(none)' ? null : b, lines: j.lines.filter(Boolean), aborted: !!j.aborted });
+      this.next();
+    }
+  }
+}
+
+/* ---------- scores (always from White's side) ---------- */
+const winPct = l => l.mate !== null && l.mate !== undefined ? (l.mate > 0 ? 100 : 0) : 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * clamp(l.cp, -1500, 1500))) - 1);
+const evalText = l => l.over ? l.over : l.mate !== null && l.mate !== undefined ? (l.mate > 0 ? 'M' : '-M') + Math.abs(l.mate) : (l.cp > 0 ? '+' : '') + (l.cp / 100).toFixed(1);
+
+/* ---------- the 20 levels ----------
+   1-10: look a few moves ahead, then pick between candidate moves with human-like error.
+   11-19: Stockfish's own rating limiter. 20: Stockfish with no limit. */
+const LEVELS = [null,
+  { d: 1, t: 400, r: .5, est: 200 }, { d: 1, t: 310, r: .38, est: 300 }, { d: 1, t: 245, r: .27, est: 400 }, { d: 2, t: 195, r: .22, est: 500 },
+  { d: 2, t: 155, r: .165, est: 650 }, { d: 2, t: 125, r: .12, est: 800 }, { d: 3, t: 102, r: .09, est: 950 }, { d: 3, t: 88, r: .07, est: 1100 },
+  { d: 4, t: 74, r: .052, est: 1200 }, { d: 4, t: 64, r: .038, est: 1350 },
+  { elo: 1500, est: 1500 }, { elo: 1650, est: 1650 }, { elo: 1800, est: 1800 }, { elo: 1950, est: 1950 }, { elo: 2100, est: 2100 },
+  { elo: 2300, est: 2300 }, { elo: 2500, est: 2500 }, { elo: 2750, est: 2750 }, { elo: 3000, est: 3000 }, { full: 1, est: 0 }];
+const TIER = l => l <= 4 ? 'Beginner' : l <= 8 ? 'Casual' : l <= 12 ? 'Club player' : l <= 16 ? 'Expert' : l <= 19 ? 'Master' : 'Full Stockfish';
+const levelInfo = l => l === 20 ? 'Full strength, no limit' : `About ${LEVELS[l].est} rating`;
+
+async function botMove(eng, level, startFen, ucis, fen, budget = 1200) {
+  const L = LEVELS[level], g = new Chess(fen), legal = g.moves({ verbose: true });
+  if (startFen === START && ucis.length < 8 && level > 3) {       // play varied, known openings
+    const opts = bookNext(ucis); if (opts.length && Math.random() < .9) return opts[Math.floor(Math.random() * opts.length)];
+  }
+  if (legal.length === 1) return legal[0].lan;
+  if (L.d) {
+    if (Math.random() < L.r) return legal[Math.floor(Math.random() * legal.length)].lan;
+    const r = await eng.run({ fen: startFen, moves: ucis, depth: L.d, multi: 40 });
+    if (r.aborted || !r.lines.length) return r.aborted ? null : r.best;
+    const sg = g.turn() === 'w' ? 1 : -1;
+    const sc = r.lines.map(l => l.mate !== null ? Math.sign(l.mate) * sg * 1200 : clamp(l.cp * sg, -1000, 1000));
+    const top = Math.max(...sc), w = sc.map(s => Math.exp((s - top) / L.t));
+    let x = Math.random() * w.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < w.length; i++) if ((x -= w[i]) <= 0) return r.lines[i].pv[0];
+    return r.lines[0].pv[0];
+  }
+  const time = Math.min(budget, L.full ? 1500 : 250 + (level - 11) * 60);
+  const r = await eng.run({ fen: startFen, moves: ucis, time, elo: L.elo });
+  return r.aborted ? null : r.best;
+}
+
+/* ---------- openings ---------- */
+const OPENINGS = `King's Pawn Opening|e4
+Queen's Pawn Opening|d4
+English Opening|c4
+Réti Opening|Nf3
+King's Pawn Game|e4 e5
+King's Knight Opening|e4 e5 Nf3
+Petrov's Defence|e4 e5 Nf3 Nf6
+Philidor Defence|e4 e5 Nf3 d6
+Ruy Lopez|e4 e5 Nf3 Nc6 Bb5
+Ruy Lopez, Morphy Defence|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O
+Ruy Lopez, Exchange Variation|e4 e5 Nf3 Nc6 Bb5 a6 Bxc6
+Ruy Lopez, Berlin Defence|e4 e5 Nf3 Nc6 Bb5 Nf6
+Ruy Lopez, Closed|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O
+Italian Game|e4 e5 Nf3 Nc6 Bc4
+Italian Game, Giuoco Piano|e4 e5 Nf3 Nc6 Bc4 Bc5
+Italian Game, Giuoco Pianissimo|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3
+Two Knights Defence|e4 e5 Nf3 Nc6 Bc4 Nf6
+Two Knights, Knight Attack|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5
+Evans Gambit|e4 e5 Nf3 Nc6 Bc4 Bc5 b4
+Scotch Game|e4 e5 Nf3 Nc6 d4 exd4 Nxd4
+Scotch Game, Classical|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5
+Four Knights Game|e4 e5 Nf3 Nc6 Nc3 Nf6
+Vienna Game|e4 e5 Nc3
+Vienna Game, Vienna Gambit|e4 e5 Nc3 Nf6 f4
+King's Gambit|e4 e5 f4
+King's Gambit Accepted|e4 e5 f4 exf4
+Bishop's Opening|e4 e5 Bc4
+Sicilian Defence|e4 c5
+Sicilian Defence, Open|e4 c5 Nf3 d6 d4 cxd4 Nxd4
+Sicilian, Najdorf|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6
+Sicilian, Dragon|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6
+Sicilian, Classical|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6
+Sicilian, Taimanov|e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6
+Sicilian, Sveshnikov|e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5
+Sicilian, Rossolimo Attack|e4 c5 Nf3 Nc6 Bb5
+Sicilian, Alapin Variation|e4 c5 c3
+Sicilian, Closed|e4 c5 Nc3
+French Defence|e4 e6
+French, Main Line|e4 e6 d4 d5
+French, Advance Variation|e4 e6 d4 d5 e5 c5 c3
+French, Exchange Variation|e4 e6 d4 d5 exd5 exd5
+French, Tarrasch Variation|e4 e6 d4 d5 Nd2
+French, Winawer Variation|e4 e6 d4 d5 Nc3 Bb4
+French, Classical Variation|e4 e6 d4 d5 Nc3 Nf6
+Caro-Kann Defence|e4 c6
+Caro-Kann, Main Line|e4 c6 d4 d5
+Caro-Kann, Advance Variation|e4 c6 d4 d5 e5 Bf5
+Caro-Kann, Exchange Variation|e4 c6 d4 d5 exd5 cxd5
+Caro-Kann, Classical Variation|e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5
+Scandinavian Defence|e4 d5
+Scandinavian, Main Line|e4 d5 exd5 Qxd5 Nc3 Qa5
+Pirc Defence|e4 d6 d4 Nf6 Nc3 g6
+Modern Defence|e4 g6
+Alekhine's Defence|e4 Nf6
+Queen's Gambit|d4 d5 c4
+Queen's Gambit Declined|d4 d5 c4 e6 Nc3 Nf6
+Queen's Gambit Accepted|d4 d5 c4 dxc4
+Slav Defence|d4 d5 c4 c6 Nf3 Nf6
+Semi-Slav Defence|d4 d5 c4 c6 Nf3 Nf6 Nc3 e6
+Queen's Gambit, Exchange Variation|d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5
+London System|d4 d5 Bf4
+London System|d4 d5 Nf3 Nf6 Bf4
+London System|d4 Nf6 Bf4
+Indian Defence|d4 Nf6
+Indian Defence|d4 Nf6 c4
+King's Indian Defence|d4 Nf6 c4 g6 Nc3 Bg7
+King's Indian, Classical|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O
+Grünfeld Defence|d4 Nf6 c4 g6 Nc3 d5
+Nimzo-Indian Defence|d4 Nf6 c4 e6 Nc3 Bb4
+Queen's Indian Defence|d4 Nf6 c4 e6 Nf3 b6
+Catalan Opening|d4 Nf6 c4 e6 g3 d5 Bg2
+Benoni Defence|d4 Nf6 c4 c5 d5 e6
+Dutch Defence|d4 f5
+English, Reversed Sicilian|c4 e5
+English, Symmetrical|c4 c5
+Réti Opening, Main Line|Nf3 d5 c4
+King's Indian Attack|Nf3 d5 g3 Nf6 Bg2`.split('\n').map(l => { const [name, m] = l.split('|'); return { name, san: m.split(' ') }; });
+for (const o of OPENINGS) { const g = new Chess(); o.uci = o.san.map(s => g.move(s).lan); }
+function bookNext(ucis) {
+  return OPENINGS.filter(o => o.uci.length > ucis.length && ucis.every((u, i) => u === o.uci[i])).map(o => o.uci[ucis.length]);
+}
+/* {name, plies in book} for a game from the normal start */
+function openingOf(ucis) {
+  let best = null, book = 0;
+  for (const o of OPENINGS) {
+    let i = 0; while (i < o.uci.length && o.uci[i] === ucis[i]) i++;
+    book = Math.max(book, i);
+    if (i === o.uci.length && (!best || i > best.uci.length)) best = o;
+  }
+  return { name: best ? best.name : '', book };
+}
+
+/* ---------- board geometry used by explanations ---------- */
+const sq = (f, r) => FILES[f] + (r + 1);
+function boardMap(fen) {
+  const m = {}; let r = 7, f = 0;
+  for (const c of fen.split(' ')[0]) {
+    if (c === '/') { r--; f = 0; } else if (/\d/.test(c)) f += +c;
+    else { m[sq(f, r)] = { type: c.toLowerCase(), color: c === c.toLowerCase() ? 'b' : 'w' }; f++; }
+  }
+  return m;
+}
+const DIAG = [[1, 1], [1, -1], [-1, 1], [-1, -1]], ORTH = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const KN = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
+function reach(m, s, asPiece) {           // squares a piece on s attacks
+  const p = asPiece || m[s], f = FILES.indexOf(s[0]), r = +s[1] - 1, out = [];
+  const add = (a, b) => { if (a >= 0 && a < 8 && b >= 0 && b < 8) { out.push(sq(a, b)); return !m[sq(a, b)]; } return false; };
+  if (p.type === 'p') { const d = p.color === 'w' ? 1 : -1; add(f - 1, r + d); add(f + 1, r + d); }
+  else if (p.type === 'n') KN.forEach(([a, b]) => add(f + a, r + b));
+  else if (p.type === 'k') [...DIAG, ...ORTH].forEach(([a, b]) => add(f + a, r + b));
+  else [...(p.type !== 'r' ? DIAG : []), ...(p.type !== 'b' ? ORTH : [])].forEach(([a, b]) => { for (let i = 1; add(f + a * i, r + b * i); i++); });
+  return out;
+}
+const attackersOf = (m, s, c) => Object.keys(m).filter(k => m[k].color === c && reach(m, k).includes(s));
+/* what `c` wins by capturing on s, both sides recapturing with the cheapest piece */
+function see(m, s, c) {
+  const t = m[s]; if (!t) return 0;
+  const a = attackersOf(m, s, c).sort((x, y) => VAL[m[x].type] - VAL[m[y].type])[0]; if (!a) return 0;
+  const n = { ...m, [s]: m[a] }; delete n[a];
+  return Math.max(0, VAL[t.type] - see(n, s, other(c)));
+}
+function pinnedBy(m, s) {                  // slider on s pinning a piece to the enemy king
+  const p = m[s], f = FILES.indexOf(s[0]), r = +s[1] - 1; if (!'brq'.includes(p.type)) return null;
+  for (const [a, b] of [...(p.type !== 'r' ? DIAG : []), ...(p.type !== 'b' ? ORTH : [])]) {
+    let first = null;
+    for (let i = 1; i < 8; i++) {
+      const x = f + a * i, y = r + b * i; if (x < 0 || x > 7 || y < 0 || y > 7) break;
+      const q = m[sq(x, y)]; if (!q) continue;
+      if (q.color === p.color) break;
+      if (!first) { if (q.type === 'k') break; first = sq(x, y); } else { if (q.type === 'k') return first; break; }
+    }
+  }
+  return null;
+}
+const material = m => Object.values(m).reduce((t, p) => t + (p.type === 'k' ? 0 : (p.color === 'w' ? 1 : -1) * VAL[p.type]), 0);
+const toMove = u => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+const listAnd = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+function pvSan(fen, pv, n = 6) { const g = new Chess(fen), out = []; for (const u of pv.slice(0, n)) { try { out.push(g.move(toMove(u)).san); } catch (e) { break; } } return out; }
+
+/* Plain-English reasons for one move. Every sentence is computed from the position, never guessed.
+   after: engine line for the position after the move (optional) -> adds the follow-up idea. */
+function explain(fen, uci, after, prev) {
+  const g = new Chess(fen); let mv; try { mv = g.move(toMove(uci)); } catch (e) { return []; }
+  const A = boardMap(fen), B = boardMap(g.fen()), me = mv.color, op = other(me), out = [];
+  const P = NAME[mv.piece], phase = Object.values(B).filter(p => !'pk'.includes(p.type)).length;
+  if (g.isCheckmate()) return ['It is checkmate.'];
+  if (g.isStalemate()) return ['It is stalemate, so the game is a draw.'];
+  const castle = mv.san.startsWith('O-O');
+  const hangs = castle ? 0 : see(B, mv.to, op);
+  if (castle) out.push('It castles: the king gets safer and the rook joins the game.');
+  if (mv.promotion) out.push(`It promotes the pawn to a ${NAME[mv.promotion]}.`);
+  if (mv.captured) {
+    const v = VAL[mv.captured], net = v - hangs, cap = NAME[mv.captured];
+    if (prev && prev.captured && prev.to === mv.to) out.push(`It recaptures on ${mv.to}, taking back the ${cap}.`);
+    else if (net >= 80 && hangs === 0) out.push(`It wins a ${cap}${attackersOf(A, mv.to, op).length ? '' : ' that nobody was defending'}.`);
+    else if (net >= 80) out.push(`It wins material: a ${cap} for a ${P}.`);
+    else if (net > -80 && Math.abs(v - VAL[mv.piece]) > 80) out.push(`It starts an exchange on ${mv.to} that comes out about even.`);
+    else if (net > -80) out.push(mv.captured === mv.piece ? `It trades ${cap}s.` : `It trades a ${P} for a ${cap}.`);
+    else out.push(`It gives up the ${P} for a ${cap}.`);
+  }
+  const mine = B[mv.to] ? reach(B, mv.to) : [];
+  if (g.inCheck()) {
+    const k = Object.keys(B).find(s => B[s].type === 'k' && B[s].color === op);
+    out.push(mine.includes(k) ? 'It gives check, so the reply is forced.' : 'It opens a discovered check.');
+  }
+  // saved from danger
+  const danger = castle ? 0 : see(A, mv.from, op);
+  if (danger >= 100 && hangs === 0 && !mv.captured) out.push(`It moves the ${P} out of danger on ${mv.from}.`);
+  // threats that were not there before
+  const tg = Object.keys(B).filter(s => B[s].color === op && B[s].type !== 'k' && see(B, s, me) >= 100 && !(A[s] && see(A, s, me) >= 100));
+  const direct = tg.filter(s => mine.includes(s)), withK = g.inCheck() && mine.some(s => B[s] && B[s].type === 'k' && B[s].color === op);
+  const nm = s => `${NAME[B[s].type]} on ${s}`;
+  if (withK && direct.length && direct.every(s => B[s].type === 'p')) out.push(`It also attacks the ${listAnd(direct.slice(0, 2).map(nm))}.`);
+  else if (hangs === 0 && direct.length + (withK ? 1 : 0) >= 2) out.push(`${direct.some(s => B[s].type === 'p') ? 'It' : 'It is a fork: it'} attacks the ${listAnd([...(withK ? ['king'] : []), ...direct.map(nm)])} at the same time.`);
+  else if (tg.length && hangs === 0) out.push(`It threatens the ${listAnd(tg.slice(0, 2).map(nm))}.`);
+  const pin = castle ? null : pinnedBy(B, mv.to);
+  if (pin && B[pin].type !== 'p' && !(A[mv.from] && pinnedBy(A, mv.from) === pin)) out.push(`It pins the ${nm(pin)} to the king.`);
+  // friends it protects
+  const saved = Object.keys(B).filter(s => s !== mv.to && B[s].color === me && B[s].type !== 'k' && A[s] && A[s].color === me && see(A, s, op) >= 100 && see(B, s, op) === 0);
+  if (saved.length && !castle) {
+    const gone = mv.captured ? saved.filter(s => A[mv.to] && reach(A, mv.to).includes(s)) : [], held = saved.filter(s => !gone.includes(s));
+    if (gone.length) out.push(`It removes the piece that was attacking the ${listAnd(gone.slice(0, 2).map(nm))}.`);
+    if (held.length) out.push(`It protects the ${listAnd(held.slice(0, 2).map(nm))}.`);
+  }
+  // quiet strategy
+  const home = me === 'w' ? '1' : '8', rank = me === 'w' ? +mv.to[1] : 9 - mv.to[1];
+  if (out.length < 2) {
+    if ('nb'.includes(mv.piece) && mv.from[1] === home && phase > 8) {
+      const c = mine.filter(s => ['d4', 'e4', 'd5', 'e5'].includes(s));
+      out.push(`It develops the ${P}${c.length ? ` and watches the centre (${listAnd(c)})` : ''}.`);
+    } else if (mv.piece === 'p') {
+      const f = FILES.indexOf(mv.to[0]);
+      const passed = !Object.keys(B).some(s => B[s].type === 'p' && B[s].color === op && Math.abs(FILES.indexOf(s[0]) - f) <= 1 && (me === 'w' ? s[1] > mv.to[1] : s[1] < mv.to[1]));
+      if (passed && rank >= 5) out.push(`It pushes a passed pawn, now ${8 - rank} ${8 - rank === 1 ? 'step' : 'steps'} from promoting.`);
+      else if (['d4', 'e4', 'd5', 'e5'].includes(mv.to)) out.push('It takes space in the centre.');
+      else if (['c4', 'f4', 'c5', 'f5'].includes(mv.to) && phase > 8) out.push('It fights for the centre from the side.');
+      const opened = Object.keys(B).filter(s => B[s].color === me && 'bq'.includes(B[s].type) && s[1] === home && A[s] && reach(B, s).length > reach(A, s).length + 1);
+      if (opened.length && phase > 10) out.push(`It opens a path for the ${listAnd([...new Set(opened.map(s => NAME[B[s].type]))])}.`);
+    } else if (mv.piece === 'r' && !Object.keys(B).some(s => s[0] === mv.to[0] && B[s].type === 'p' && B[s].color === me)) {
+      out.push(Object.keys(B).some(s => s[0] === mv.to[0] && B[s].type === 'p') ? `It puts the rook on the half-open ${mv.to[0]}-file.` : `It takes the open ${mv.to[0]}-file.`);
+    } else if (mv.piece === 'k' && phase <= 4 && !castle) {
+      const cd = s => Math.max(Math.abs(FILES.indexOf(s[0]) - 3.5), Math.abs(s[1] - 4.5));
+      if (cd(mv.to) < cd(mv.from)) out.push('It brings the king toward the centre, where it is strong in the endgame.');
+    }
+  }
+  if (!out.length && !castle) {
+    const a = reach(A, mv.from).length, b = mine.length;
+    out.push(b > a && mv.piece !== 'k' ? `It makes the ${P} more active: it now covers ${b} squares instead of ${a}.` : mv.piece === 'p' ? 'It is a quiet pawn move that controls nearby squares.' : `It is a quiet move that repositions the ${P}.`);
+  }
+  if (hangs >= 100 && !mv.captured && !g.inCheck()) out.push(`Note that the ${P} can be taken on ${mv.to}.`);
+  if (after && after.pv && after.pv.length > 2 && out.length < 4) {
+    const s = pvSan(g.fen(), after.pv, 3); if (s.length === 3) out.push(`Expected next: ${s[0]}, then ${s[1]}.`);
+  }
+  return out;
+}
+
+/* what a line wins or loses for `c`, measured where the captures stop */
+function lineSwing(fen, pv, c) {
+  const g = new Chess(fen), m0 = material(boardMap(fen)); let last = m0, quiet = 0;
+  for (const u of pv.slice(0, 10)) {
+    let mv; try { mv = g.move(toMove(u)); } catch (e) { break; }
+    if (mv.captured || mv.promotion) quiet = 0; else { if (quiet === 0) last = material(boardMap(g.fen())); if (++quiet >= 2) break; }
+  }
+  return (last - m0) * (c === 'w' ? 1 : -1);
+}
+const worth = v => v >= 850 ? 'a queen' : v >= 450 ? 'a rook' : v >= 280 ? 'a piece' : v >= 180 ? 'about two pawns' : v >= 90 ? 'a pawn' : '';
+
+/* ---------- review ---------- */
+const KINDS = {
+  brilliant: ['Brilliant', '!!', '#0f8f8a'], great: ['Great', '!', '#2f6fb3'], best: ['Best', '★', '#4f8a2f'], good: ['Good', '✓', '#7d9b6a'],
+  book: ['Book', '≡', '#8d7355'], inaccuracy: ['Inaccuracy', '?!', '#c99a12'], mistake: ['Mistake', '?', '#d9741c'], blunder: ['Blunder', '??', '#c62f2b']
+};
+function terminalLine(g) { // a finished position needs no engine
+  if (g.isCheckmate()) return { mate: g.turn() === 'w' ? -1 : 1, cp: null, pv: [], over: g.turn() === 'w' ? '0–1' : '1–0' };
+  if (g.isDraw()) return { cp: 0, mate: null, pv: [], over: '½–½' };
+  return null;
+}
+/* judge a move given engine lines before it (2 best) and after it */
+function judge(fen, mv, before, after, inBook, prev) {
+  const c = fen.split(' ')[1], sg = x => c === 'w' ? x : 100 - x;
+  const wb = sg(winPct(before[0])), wa = sg(winPct(after)), isBest = before[0].pv[0] === mv.uci;
+  const drop = isBest ? 0 : Math.max(0, wb - wa);
+  let kind;
+  if (inBook && drop < 10) kind = 'book';
+  else if (isBest || drop < 1.5) {
+    kind = 'best';
+    const g = new Chess(fen), m = g.move(toMove(mv.uci)), B = boardMap(g.fen());
+    const second = before[1] ? sg(winPct(before[1])) : null;
+    const sac = !m.san.startsWith('O-O') && m.piece !== 'p' && m.piece !== 'k' ? see(B, m.to, other(c)) - (m.captured ? VAL[m.captured] : 0) : 0;
+    const recapture = prev && prev.captured && prev.to === m.to;
+    if (sac >= 200 && !g.isCheckmate() && wa >= 45 && (second === null || second < 92)) kind = 'brilliant';
+    else if (isBest && second !== null && wb - second >= 12 && !recapture && wa >= 35) kind = 'great';
+  } else kind = drop < 5 ? 'good' : drop < 10 ? 'inaccuracy' : drop < 20 ? 'mistake' : 'blunder';
+  const against = l => l.mate !== null && l.mate !== undefined && (l.mate > 0) !== (c === 'w');
+  if (!isBest && against(after) && !against(before[0]) && ['good', 'inaccuracy', 'best', 'book'].includes(kind)) kind = 'mistake';
+  return { kind, drop, acc: clamp(103.1668 * Math.exp(-0.04354 * drop) - 3.1669, 0, 100) };
+}
+function accuracy(list) {
+  if (!list.length) return null;
+  const mean = list.reduce((a, b) => a + b, 0) / list.length, har = list.length / list.reduce((a, b) => a + 1 / Math.max(b, 5), 0);
+  return Math.round((mean + har) / 2);
+}
+/* full sentence set for one reviewed move */
+function reviewText(fen, mv, before, after, j, prev) {
+  const c = fen.split(' ')[1], op = other(c), out = [], best = before[0].pv[0];
+  const bestSan = pvSan(fen, [best], 1)[0];
+  if (['inaccuracy', 'mistake', 'blunder'].includes(j.kind)) {
+    const g = new Chess(fen); const m = g.move(toMove(mv.uci));
+    const mateFor = after.mate !== null && after.mate !== undefined && (after.mate > 0) === (op === 'w');
+    const hadMate = before[0].mate !== null && before[0].mate !== undefined && (before[0].mate > 0) === (c === 'w');
+    if (mateFor && after.mate) out.push(`It allows ${cname(op)} to force checkmate in ${Math.abs(after.mate)}${after.pv[0] ? `, starting with ${pvSan(g.fen(), after.pv, 1)[0]}` : ''}.`);
+    else if (hadMate) out.push(`It misses a forced checkmate in ${Math.abs(before[0].mate)}.`);
+    if (!mateFor && after.pv.length) {
+      const got = m.captured ? VAL[m.captured] : 0, lost = -(got + lineSwing(g.fen(), after.pv, c)), r = pvSan(g.fen(), after.pv, 1)[0];
+      if (worth(lost)) out.push(`After ${r} it loses ${worth(lost)}.`);
+      else {
+        const gain = lineSwing(fen, before[0].pv, c);
+        if (worth(gain + Math.min(0, lost)) && gain > 0) out.push(`It misses a chance to win ${worth(gain)}.`);
+        else out.push(`${cname(op)}'s strong reply is ${r}. ${explain(g.fen(), after.pv[0], null, m)[0] || ''}`.trim());
+      }
+    }
+    if (bestSan && best !== mv.uci) out.push(`Better was ${bestSan}. ${explain(fen, best, null, prev).slice(0, 2).join(' ')}`.trim());
+    return out;
+  }
+  if (j.kind === 'brilliant') out.push('A sound sacrifice: the piece can be taken, but the position holds up.');
+  if (j.kind === 'great') out.push('The only good move here. Every other move was clearly worse.');
+  out.push(...explain(fen, mv.uci, after, prev));
+  if (j.kind === 'good' && bestSan) out.push(`${bestSan} was slightly better.`);
+  return out;
+}
