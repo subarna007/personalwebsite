@@ -16,7 +16,7 @@ const SHAPES = {
   q: '<path d="M22.500 5.600a2.700 2.700 0 0 1 1.600 4.900l3.100 9.600 5-7.300a2.600 2.600 0 1 1 2.300.8l-2.800 15.800 1.200 3.200c1.200.8 1.800 2.200 1.800 5.600H10.300c0-3.400.6-4.800 1.800-5.600l1.200-3.200-2.800-15.800a2.600 2.600 0 1 1 2.300-.8l5 7.300 3.100-9.600a2.700 2.700 0 0 1 1.600-4.900Z"/><path class="l" d="M13.500 29.400c6-1.500 12-1.500 18 0M12.300 33c6.800-1.400 13.600-1.400 20.400 0"/>',
   k: '<path d="M20.900 3.800h3.200v2.700h2.700v3.100h-2.700v2.900c1.500.5 2.600 1.700 3 3.200 5.500-2.700 10.700.2 10.700 5.100 0 4-3.200 6.300-5.700 9l1 3.200c1.200.8 1.600 2.100 1.600 5.200H10.300c0-3.100.4-4.400 1.600-5.200l1-3.200c-2.500-2.700-5.700-5-5.700-9 0-4.900 5.200-7.800 10.700-5.100.4-1.500 1.500-2.700 3-3.200V9.600h-2.700V6.500h2.700Z"/><path class="l" d="M22.500 27.400c0-4.700-1.600-8.200-4.600-11.700M22.500 27.400c0-4.700 1.600-8.200 4.600-11.700M13 29.800c6.300-1.900 12.700-1.900 19 0M12 33.200c7-1.500 14-1.500 21 0"/>'
 };
-const pieceSvg = (t, c) => `<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${c === 'w' ? '#fdfdfc' : '#514d4a'}" stroke="${c === 'w' ? '#55514d' : '#2b2826'}" stroke-width="1.300" stroke-linejoin="round" stroke-linecap="round">${SHAPES[t].replace(/class="l"/g, `fill="none" stroke="${c === 'w' ? '#8b867f' : '#8d8883'}"`).replace(/class="e"/g, `stroke="none" fill="${c === 'w' ? '#55514d' : '#d8d4cf'}"`)}</g></svg>`;
+const pieceSvg = (t, c) => `<svg viewBox="3.5 2.500 38 38" aria-hidden="true"><g fill="${c === 'w' ? '#fdfdfc' : '#514d4a'}" stroke="${c === 'w' ? '#55514d' : '#2b2826'}" stroke-width="1.300" stroke-linejoin="round" stroke-linecap="round">${SHAPES[t].replace(/class="l"/g, `fill="none" stroke="${c === 'w' ? '#8b867f' : '#8d8883'}"`).replace(/class="e"/g, `stroke="none" fill="${c === 'w' ? '#55514d' : '#d8d4cf'}"`)}</g></svg>`;
 
 /* ---------- sound ---------- */
 let ac = null;
@@ -38,7 +38,7 @@ function sound(kind) {
 }
 
 /* ---------- state ---------- */
-const S = Object.assign({ level: 5, side: 'w', clock: 0, sound: true, coach: true, wl: 8, bl: 12, speed: 1, tab: 'play', beaten: [] }, store.get('settings', {}));
+const S = Object.assign({ level: 5, side: 'w', clock: 0, sound: true, coach: true, moveArrows: true, wl: 8, bl: 12, speed: 1, tab: 'play', beaten: [] }, store.get('settings', {}));
 const saveS = () => store.set('settings', S);
 let games = store.get('games', []), deck = store.get('deck', []);
 let P = store.get('play', null);          // current game against a bot
@@ -82,7 +82,7 @@ const layer = c => { const d = document.createElement('div'); d.className = c; d
 const coL = layer('coL'), hlL = layer('hlL'), pcL = layer('pcL'), dtL = layer('dtL');
 const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 8 8'); svg.setAttribute('class', 'arrows'); bd.append(svg);
 const topL = layer('topL');
-let pieces = {}, sel = null, dests = [], drag = null, ann = [], annColor = 0, drawMode = false, annDraft = null, lastFen = '';
+let pieces = {}, sel = null, dests = [], drag = null, ann = [], annColor = 0, annDraft = null, lastFen = '';
 const ANN = [['#e8960c', 'Orange'], ['#3f8f2b', 'Green'], ['#cf2f2b', 'Red'], ['#2f74c0', 'Blue']];
 const xy = s => { const f = FILES.indexOf(s[0]), r = +s[1] - 1; return flipped ? [7 - f, r] : [f, 7 - r]; };
 const pos = s => { const [x, y] = xy(s); return `translate(${x * 100}%,${y * 100}%)`; };
@@ -149,7 +149,7 @@ function drawMarks() {
     return `<span class="co" style="position:absolute;left:.7%;top:${i * 12.5 + .8}%;color:${a}">${r}</span><span class="co" style="position:absolute;right:${(7 - i) * 12.5 + .7}%;bottom:.7%;color:${b}">${f}</span>`;
   }).join('');
   const all = [...sys, ...ann.filter(a => a.to).map(a => ({ from: a.from, to: a.to, col: ANN[a.c][0] })), ...(annDraft && annDraft.to && annDraft.to !== annDraft.from ? [{ from: annDraft.from, to: annDraft.to, col: ANN[annDraft.c][0] }] : [])];
-  svg.innerHTML = all.map(arrow).join('');
+  svg.innerHTML = pieceArrows(m) + all.map(arrow).join('');
   // move quality badge in analysis
   let badge = '';
   const g = shown(), n = plyNow();
@@ -158,6 +158,18 @@ function drawMarks() {
     badge = `<div class="mark" style="position:absolute;left:${clamp(x * 12.5 + 9.6, 0, 95)}%;top:${clamp(y * 12.5 - 1.6, 0, 95)}%;background:${k[2]}">${k[1]}</div>`;
   }
   if (!topL.querySelector('.promo')) topL.innerHTML = badge + endCard();
+}
+/* Touch a piece: one arrow per direction it can go (the furthest square), every knight jump, red for captures. */
+function pieceArrows(m) {
+  if (!sel || !S.moveArrows || !m[sel] || (drag && drag.moved)) return '';
+  const [a, b] = xy(sel), far = {};
+  for (const s of dests) {
+    const [x, y] = xy(s), dx = x - a, dy = y - b, n = Math.max(Math.abs(dx), Math.abs(dy));
+    const key = m[sel].type === 'n' ? s : `${Math.sign(dx)},${Math.sign(dy)}`;
+    if (!far[key] || n > far[key].n) far[key] = { n, s };
+  }
+  const list = Object.values(far).map(({ s }) => ({ from: sel, to: s, col: m[s] && m[s].color !== m[sel].color ? '#d63a2f' : '#f09a12' }));
+  return `<g opacity=".85">${list.map(arrow).join('').replace(/ opacity=".82"/g, '')}</g>`;
 }
 function arrow({ from, to, col }) {
   const [a, b] = xy(from), [c, d] = xy(to), x1 = a + .5, y1 = b + .5, x2 = c + .5, y2 = d + .5, dx = x2 - x1, dy = y2 - y1;
@@ -196,7 +208,7 @@ bd.addEventListener('pointerdown', e => {
   if (e.target.closest('.end,.promo')) return;
   const s = sqAt(e); if (!s) return; e.preventDefault(); try { bd.setPointerCapture(e.pointerId); } catch (x) {}
   if (drag || annDraft) return;
-  if (e.button === 2 || drawMode) {
+  if (e.button === 2) {
     if (premoves.length && e.button === 2) { premoves = []; drawBoard(); return render(); }
     annDraft = { from: s, to: s, id: e.pointerId, c: e.shiftKey ? 1 : e.ctrlKey || e.metaKey ? 2 : e.altKey ? 3 : annColor }; return drawMarks();
   }
@@ -496,16 +508,14 @@ const lvl = (key, label) => `<h3>${label}</h3><div class="lvl"><button data-lv="
 
 function render() {
   const tb = { play: 1, analyze: 1, bots: 1, watch: 1 }; for (const t in tb) $('t-' + t).setAttribute('aria-pressed', S.tab === t);
-  $('threat').setAttribute('aria-pressed', showThreat); $('draw').setAttribute('aria-pressed', drawMode);
-  $('cols').hidden = !drawMode;
-  $('cols').innerHTML = ANN.map((a, i) => `<button class="c" data-col="${i}" aria-label="${a[1]}" aria-pressed="${annColor === i}"><i style="background:${a[0]}"></i></button>`).join('') + '<button data-a="clear-ann">Clear</button><span class="soft">Drag to draw, tap to mark</span>';
+  $('threat').setAttribute('aria-pressed', showThreat);
   const mv = $('moves'), st = mv ? mv.scrollTop : 0, p = $('panel'), ta = $('pgn'), keep = ta && ta.value;
   p.innerHTML = { play: panelPlay, analyze: panelAnalyze, bots: panelBots, watch: panelWatch }[S.tab]();
   if (keep && $('pgn')) $('pgn').value = keep;
   const m2 = $('moves'), on = m2 && m2.querySelector('.on'); if (m2) { m2.scrollTop = st; if (on) { const y = on.offsetTop - m2.offsetTop; if (y < m2.scrollTop || y > m2.scrollTop + m2.clientHeight - 40) m2.scrollTop = y - m2.clientHeight / 2; } }
   drawGraph(); drawLines(); if (S.tab !== 'analyze' || !A) return; drawEval();
 }
-function toggles() { return `<div class="tog"><label><input type="checkbox" id="c-coach" data-tog="coach" ${S.coach ? 'checked' : ''}>Explain bot moves</label><label><input type="checkbox" id="c-sound" data-tog="sound" ${S.sound ? 'checked' : ''}>Sound</label></div>`; }
+function toggles() { return `<div class="tog"><label><input type="checkbox" id="c-coach" data-tog="coach" ${S.coach ? 'checked' : ''}>Explain bot moves</label><label><input type="checkbox" id="c-arrows" data-tog="moveArrows" ${S.moveArrows ? 'checked' : ''}>Move arrows</label><label><input type="checkbox" id="c-sound" data-tog="sound" ${S.sound ? 'checked' : ''}>Sound</label></div>`; }
 function panelPlay() {
   if (!P) return `<h2>New game</h2>${lvl('level', 'Bot')}<h3>Your side</h3>${seg('side', [['w', 'White'], ['r', 'Random'], ['b', 'Black']])}<h3>Clock</h3>${seg('clock', [[0, 'None'], [3, '3 + 2'], [5, '5 min'], [10, '10 min']])}<button class="go wide" data-a="start">Start game</button><hr class="sep">${toggles()}`;
   const n = plyNow(), me = P.white.human ? 'w' : 'b', myTurn = fenAt(P, P.moves.length).split(' ')[1] === me;
@@ -516,10 +526,10 @@ function panelPlay() {
   else {
     const i = [n, n - 1].find(k => k > 0 && other(P.moves[k - 1].fen.split(' ')[1]) !== me);
     if (S.coach && i) { const m = P.moves[i - 1]; box = say(`Why the bot played ${m.san}`, explain(fenAt(P, i - 1), m.uci, null, P.moves[i - 2])); }
-    else box = say(myTurn ? 'Your move' : 'The bot is thinking', [P.moves.length ? 'You can queue premoves while the bot thinks.' : 'Drag a piece, or tap it and then tap a square.']);
+    else box = say(myTurn ? 'Your move' : 'The bot is thinking', [P.moves.length ? 'You can queue premoves while the bot thinks.' : 'Touch a piece to see where it can go, then touch a square to move.']);
   }
   const live = !P.result, op = P.start === START ? openingOf(ucisOf(P)).name : '';
-  return `${box}<div class="acts">${live ? `<button data-a="hint" ${myTurn ? '' : 'disabled'}>Hint</button><button data-a="undo" ${P.moves.length > (me === 'w' ? 0 : 1) ? '' : 'disabled'}>Take back</button><button data-a="resign" class="${resignArm ? 'warn' : ''}">${resignArm ? 'Sure?' : 'Resign'}</button><button data-a="new">New game</button>` : ''}</div>${live ? '' : `<div class="acts two"><button class="go" data-a="analyze-this" ${P.moves.length < 2 ? 'disabled' : ''}>Analyze game</button><button data-a="new">New game</button></div>`}${op ? `<p class="soft small">${op}</p>` : ''}${movesHtml(P, n)}${toggles()}`;
+  return `<div class="acts"${live ? '' : ' hidden'}>${live ? `<button data-a="hint" ${myTurn ? '' : 'disabled'}>Hint</button><button data-a="undo" ${P.moves.length > (me === 'w' ? 0 : 1) ? '' : 'disabled'}>Take back</button><button data-a="resign" class="${resignArm ? 'warn' : ''}">${resignArm ? 'Sure?' : 'Resign'}</button><button data-a="new">New game</button>` : ''}</div>${live ? '' : `<div class="acts two"><button class="go" data-a="analyze-this" ${P.moves.length < 2 ? 'disabled' : ''}>Analyze game</button><button data-a="new">New game</button></div>`}${box}${op ? `<p class="soft small">${op}</p>` : ''}${movesHtml(P, n)}${toggles()}`;
 }
 function panelBots() {
   return `<h2>Choose a bot</h2><div class="bots">${LEVELS.slice(1).map((l, i) => `<button data-bot="${i + 1}" aria-pressed="${S.level === i + 1}" aria-label="Level ${i + 1}">${i + 1}<small>${l.est || 'Max'}</small>${S.beaten.includes(i + 1) ? '<span class="w" title="Beaten">✓</span>' : ''}</button>`).join('')}</div>
@@ -531,7 +541,7 @@ function panelWatch() {
   const n = plyNow(), m = n ? W.moves[n - 1] : null;
   const box = note ? say(note.h, note.t) : m ? say(`${m.fen.split(' ')[1] === 'b' ? 'White' : 'Black'} played ${m.san}`, m.why || [], m.kind) : say('Starting', ['The first move is coming.']);
   const op = openingOf(ucisOf(W)).name;
-  return `${box}<div class="acts">${W.result ? '<button class="go" data-a="analyze-this" style="grid-column:span 2">Analyze game</button>' : `<button class="go" data-a="pause">${W.running ? 'Pause' : 'Resume'}</button><button data-a="one" ${W.running ? 'disabled' : ''}>One move</button>`}<button data-a="play-here">Play here</button><button data-a="watch-again">New match</button></div>${seg('speed', [[0, 'Slow'], [1, 'Normal'], [2, 'Fast']])}<p class="soft small">${op ? op + '. ' : ''}<b id="evtxt"></b></p>${movesHtml(W, n)}`;
+  return `<div class="acts">${W.result ? '<button class="go" data-a="analyze-this" style="grid-column:span 2">Analyze game</button>' : `<button class="go" data-a="pause">${W.running ? 'Pause' : 'Resume'}</button><button data-a="one" ${W.running ? 'disabled' : ''}>One move</button>`}<button data-a="play-here">Play here</button><button data-a="watch-again">New match</button></div>${box}${seg('speed', [[0, 'Slow'], [1, 'Normal'], [2, 'Fast']])}<p class="soft small">${op ? op + '. ' : ''}<b id="evtxt"></b></p>${movesHtml(W, n)}`;
 }
 function panelAnalyze() {
   if (T) return panelPractice();
@@ -549,7 +559,7 @@ function panelAnalyze() {
   else if (!i) box = say(r.opening || 'Start of the game', ['Step through with the arrows, or jump to the next mistake. You can also try your own moves on the board.']);
   else { const x = reviewOf(i); box = say(`${g.moves[i - 1].san}: ${KINDS[x.k][0].toLowerCase()}`, x.t, x.k); }
   const firstW = g.start.split(' ')[1] === 'w' ? 0 : 1, cnt = k => [0, 1].map(s => r.j.filter((x, q) => x.kind === k && (q + firstW) % 2 === s).length);
-  return `${box}<div class="acts ${A.branch.length ? 'two' : 'three'}">${A.branch.length ? '<button class="go" data-a="unbranch">Back to game</button>' : `<button class="go" data-a="next-bad">Next mistake</button><button data-a="retry" ${bad ? '' : 'disabled'}>Retry move</button>`}<button data-a="play-here">Play here</button></div>
+  return `<div class="acts ${A.branch.length ? 'two' : 'three'}">${A.branch.length ? '<button class="go" data-a="unbranch">Back to game</button>' : `<button class="go" data-a="next-bad">Next mistake</button><button data-a="retry" ${bad ? '' : 'disabled'}>Retry move</button>`}<button data-a="play-here">Play here</button></div>${box}
   <svg class="graph" id="graph" role="img" aria-label="Who was winning, move by move"></svg>
   <table class="sum"><tr><th></th><th>${esc(pname(g, 'w'))}</th><th>${esc(pname(g, 'b'))}</th></tr><tr class="acc"><td>Accuracy</td><td>${r.acc[0] ?? '–'}%</td><td>${r.acc[1] ?? '–'}%</td></tr>${Object.keys(KINDS).map(k => { const [a, b] = cnt(k); return `<tr><td>${kbadge(k)}${KINDS[k][0]}</td><td class="${a ? '' : 'z'}">${a}</td><td class="${b ? '' : 'z'}">${b}</td></tr>`; }).join('')}</table>
   <h3>Engine lines</h3><div class="lines" id="lines"></div>${movesHtml(g, A.branch.length ? -1 : i)}<div class="acts two"><button data-a="copy">Copy PGN</button><button data-a="close-game">All games</button></div>`;
@@ -609,7 +619,6 @@ const act = {
   'p-show'() { T.now = null; T.lastUci = T.prev; T.state = 'shown'; T.failed = true; T.msg = [pvSan(T.fen, [T.best], 1)[0], ...explain(T.fen, T.best)]; sys = [{ from: T.best.slice(0, 2), to: T.best.slice(2, 4), col: '#3f8f2b', k: 'p' }]; refresh(); },
   'p-again'() { T.now = null; T.lastUci = T.prev; T.state = 'ask'; T.failed = true; sys = []; refresh(); },
   'load-pgn'() { let g; try { g = loadPgn($('pgn').value); } catch (e) { $('pgn-err').textContent = 'That could not be read. Paste moves like 1. e4 e5 2. Nf3 Nc6.'; return; } openGame(g); },
-  'clear-ann'() { ann = []; drawMarks(); }
 };
 let confirmNew = false;
 document.addEventListener('click', e => {
@@ -623,15 +632,13 @@ document.addEventListener('click', e => {
   else if (d.bot) { S.level = +d.bot; saveS(); renderWho(); render(); }
   else if (d.game) openGame(games[+d.game]);
   else if (d.line) userMove(d.line);
-  else if (d.col) { annColor = +d.col; render(); }
 });
-document.addEventListener('change', e => { const k = e.target.dataset.tog; if (k) { S[k] = e.target.checked; saveS(); render(); } });
+document.addEventListener('change', e => { const k = e.target.dataset.tog; if (k) { S[k] = e.target.checked; saveS(); drawMarks(); render(); } });
 $('t-play').onclick = () => setTab('play'); $('t-bots').onclick = () => setTab('bots'); $('t-watch').onclick = () => setTab('watch');
 $('t-analyze').onclick = () => { if (S.tab === 'analyze') { A = T = null; eng.cancel(j => j.bg); return refresh(); } setTab('analyze'); };
 $('nav-first').onclick = () => go(0); $('nav-prev').onclick = () => step(-1); $('nav-next').onclick = () => step(1); $('nav-last').onclick = () => go(1e9);
 $('flip').onclick = () => { flipped = !flipped; $('eval').className = 'eval' + (flipped ? ' flip' : ''); drawBoard(true); renderWho(); };
 $('threat').onclick = () => { showThreat = !showThreat; if (S.tab === 'play' && P && showThreat) P.helped = true; sys = sys.filter(a => a.k !== 't'); note = null; drawMarks(); render(); if (showThreat) doThreat(); };
-$('draw').onclick = () => { drawMode = !drawMode; render(); };
 document.addEventListener('keydown', e => {
   if (/TEXTAREA|INPUT/.test(e.target.tagName) || e.ctrlKey || e.metaKey) return;
   const k = { ArrowLeft: () => step(-1), ArrowRight: () => step(1), ArrowUp: () => go(0), ArrowDown: () => go(1e9), f: () => $('flip').click(), x: () => $('threat').click(), Escape: () => { premoves = []; select(null); drawBoard(); render(); } }[e.key];

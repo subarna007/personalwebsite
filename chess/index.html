@@ -5,11 +5,10 @@
 <title>Chess practice</title>
 <meta name="claude:search" content="A chess game against 20 bot levels that runs Stockfish inside the page. Play with premoves, arrows, hints and threats, review finished games with blunders and best moves explained in plain words, watch two bots play each other, and practice your own mistakes. Green and cream board on a white page, similar in use to an online chess site.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chess">
-<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script><meta name="robots" content="noindex">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#272522;--soft:#6a6660;--line:#e2dfda;--fill:#f4f3f0;--lt:#ecedd1;--dk:#769455;--go:#4a772c;--bad:#c62f2b}
 *{box-sizing:border-box;min-width:0}
@@ -50,7 +49,7 @@ body.ev .eval{display:block}.eval i{position:absolute;left:0;right:0;bottom:0;ba
 .pc{transition:transform .16s ease-out;z-index:2}.pc.drag{transition:none;z-index:6}.pc.drag svg{transform:scale(1.15)}.pc.now{transition:none}
 .pc svg{display:block;width:100%;height:100%}
 .pc.fig{pointer-events:none}
-.dt::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#00000026}.dt.x::after{inset:4%;background:none;border:calc(var(--b)*.011) solid #00000026}
+.dt::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#0000003d}.dt.x::after{inset:4%;background:none;border:calc(var(--b)*.011) solid #0000003d}
 .dt{z-index:3}
 .co{font-size:clamp(10px,calc(var(--b)*.024),15px);font-weight:700;line-height:1;pointer-events:none;z-index:1}
 .arrows{inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
@@ -61,8 +60,7 @@ body.ev .eval{display:block}.eval i{position:absolute;left:0;right:0;bottom:0;ba
 .end h2{margin-bottom:4px}.end button{width:100%;margin-top:8px}
 .tools{display:flex;gap:6px;margin-top:8px}
 .tools button{flex:1 1 0;padding:0 4px;font-size:14px;white-space:nowrap}.tools .nav{font-size:20px;flex:0 1 48px}
-.cols{display:flex;gap:6px;margin-top:8px;align-items:center;font-size:14px}.cols button.c{width:44px;padding:0;background:none;display:grid;place-items:center}.cols button.c i{width:26px;height:26px;border-radius:50%}.cols button.c[aria-pressed=true] i{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
-@media(max-width:480px){.tools{gap:4px}.tools .nav{flex:0 1 38px}.cols span{font-size:13px}}
+@media(max-width:480px){.tools{gap:4px}.tools .nav{flex:0 1 38px}}
 @media(max-width:899px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px;--b:min(100vw - 24px - var(--e),720px)}.stage{margin:0 auto}body.list .stage{display:none}}
 </style>
 <nav class="tabs" aria-label="Sections">
@@ -75,9 +73,8 @@ body.ev .eval{display:block}.eval i{position:absolute;left:0;right:0;bottom:0;ba
     <div class="who" id="who-bot"></div>
     <div class="tools">
       <button class="nav" id="nav-first" aria-label="First move">«</button><button class="nav" id="nav-prev" aria-label="Previous move">‹</button><button class="nav" id="nav-next" aria-label="Next move">›</button><button class="nav" id="nav-last" aria-label="Latest move">»</button>
-      <button id="threat" aria-pressed="false">Threat</button><button id="draw" aria-pressed="false">Arrows</button><button id="flip">Flip</button>
+      <button id="threat" aria-pressed="false">Threat</button><button id="flip">Flip</button>
     </div>
-    <div class="cols" id="cols" hidden></div>
   </section>
   <section class="panel" id="panel"></section>
 </main>
@@ -88,7 +85,7 @@ body.ev .eval{display:block}.eval i{position:absolute;left:0;right:0;bottom:0;ba
 .wide{width:100%;min-height:52px;font-size:18px}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}.acts button{padding:0 4px;font-size:15px}
 .acts.two{grid-template-columns:repeat(2,minmax(0,1fr))}.acts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.say{background:var(--fill);border-radius:10px;padding:14px 16px;margin-bottom:14px;min-height:92px}.say p:last-child{margin:0}.say h3{display:flex;gap:8px;align-items:center;font-size:17px}
+.say{background:var(--fill);border-radius:10px;padding:14px 16px;margin-bottom:14px;min-height:128px}.say p:last-child{margin:0}.say h3{display:flex;gap:8px;align-items:center;font-size:17px}
 .say .k{width:24px;height:24px;border-radius:50%;color:#fff;display:inline-grid;place-items:center;font-size:12px;font-weight:800;flex:none}
 .moves{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr);max-height:300px;overflow-y:auto;border-top:1px solid var(--line);margin-bottom:14px;align-items:center}
 .moves span{color:var(--soft);font-size:14px}.moves button{background:none;text-align:left;min-height:36px;padding:0 8px;font-weight:600;border-radius:5px}.moves button:hover{background:var(--fill)}.moves button.on{background:#dfe8d2}.moves em{font-style:normal;font-weight:800;margin-left:5px}
