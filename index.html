@@ -86,7 +86,7 @@
 
 <section class="wrap block" id="research">
   <h2 id="papers">Does the model look at the patient?</h2>
-  <p class="sub">My three main studies ask that question. All seven are preprints with open code, not yet peer reviewed. Open one for the method, the numbers and the weak points.</p>
+  <p class="sub">My three main studies ask that question. All eight are preprints with open code, not yet peer reviewed. Open one for the method, the numbers and the weak points.</p>
   <div class="studies">
       <details class="study lead" id="inject">
         <summary>
@@ -264,6 +264,33 @@
 <figcaption>F1 per class. Neutral tweets are the weak spot for all methods.</figcaption></div>
         </div>
       </details>
+      <details class="study" id="junior">
+        <summary>
+          <span class="s-num"><b>110M</b><span>parameters, trained from zero on free GPUs</span></span>
+          <span class="s-main"><b>Junior: can one person train a Nepali language model from scratch?</b><span>It writes fluent Nepali and runs in your browser. It repeats what it was taught but rarely knows anything else.</span></span>
+        </summary>
+        <div class="s-body">
+          <div class="s-text">
+<p>Chat assistants come from labs with thousands of GPUs and serve Nepali poorly. I wanted to know how far one person gets for free. I built every part myself: a 32,000-token Nepali tokenizer, a 110M-parameter GPT-style model (RoPE, RMSNorm, QK-norm, SwiGLU), pretraining on 1.5 billion tokens of Nepali news on Kaggle’s two free T4 GPUs, split into sessions that resume after the 12-hour limit, and chat fine-tuning on 156,000 question–answer pairs about Nepal. The finished model runs in the browser with no server.</p>
+<div class="table"><table class="results">
+<caption>30 fixed questions, greedy decoding, checked by hand</caption>
+<thead><tr><th scope="col">Question type</th><th scope="col">Correct</th></tr></thead>
+<tbody>
+<tr><th scope="row">Facts it was taught, asked the same way</th><td><span class="bar" style="--v:100"></span>8 / 8</td></tr>
+<tr><th scope="row">The same facts in new words</th><td><span class="bar" style="--v:40"></span>4 / 10</td></tr>
+<tr><th scope="row">Facts it could only learn from news</th><td><span class="bar" style="--v:8.3"></span>1 / 12</td></tr>
+</tbody>
+</table></div>
+<p><b>The model learns the language long before it learns facts.</b> Pretraining brought the loss on held-out news down to 3.11, and the tokenizer needs only 1.26 tokens per Nepali word. Fine-tuning taught it to answer, but it repeats taught answers word for word and loses them when the question is reworded. Three epochs of fine-tuning also made it forget: its loss on news rose to 4.79, and because the automatic question–answer pairs matched a topic question with any article on that topic, it often answers with unrelated news. Shrunk to 8 bits (135 MB) it runs at about 20 tokens per second in a browser.</p>
+            <p class="links"><a class="btn solid" href="papers/Dahal_2026_junior_nepali_llm.pdf" target="_blank" rel="noopener">Read the paper</a> <a class="btn" href="projects/junior/" target="_blank" rel="noopener">Talk to Junior</a> <a class="btn" href="https://github.com/subarna007/junior-nepali-llm" target="_blank" rel="noopener">Code, weights and logs</a> <button class="btn cite" type="button" data-key="dahal2026junior" data-title="Junior: Training a Nepali Language Model about Nepal from Scratch on Free GPUs and Running It in the Browser" data-url="https://github.com/subarna007/junior-nepali-llm">Copy citation</button></p>
+            <p class="ref"><a href="papers/junior-nepali-llm.html">Junior: Training a Nepali language model about Nepal from scratch on free GPUs and running it in the browser.</a> Subarna Dahal, 2026. Preprint, 10 pages.</p>
+          </div>
+          <div class="s-figs"><button class="zoom" type="button"><img alt="Two charts. Left: pretraining loss falling from above 6 to about 3.1 over 1.5 billion tokens, with a dashed line where the second training session resumed. Right: during chat fine-tuning the validation loss rises from 2.6 to about 3.1 while the training loss drops sharply once examples repeat." height="528" loading="lazy" src="img/junior-loss.jpg" width="1400"/></button>
+<figcaption>Pretraining (left) and chat fine-tuning (right). Fine-tuning validation loss was lowest after 250 steps.</figcaption>
+<button class="zoom" type="button"><img alt="The Junior chat page answering a romanized question about Pokhara and a question about dengue, with a safety note under the health answer." height="875" loading="lazy" src="img/junior-demo.jpg" width="1400"/></button>
+<figcaption>Junior in the browser. Romanized Nepali is converted to Devanagari before the model sees it.</figcaption></div>
+        </div>
+      </details>
       <details class="study" id="glacial">
         <summary>
           <span class="s-num"><b>69.5%</b><span>of glacial lakes found, against 46.7%</span></span>
@@ -315,6 +342,12 @@
         <h3><a href="projects/nepali-voice-triage/" target="_blank" rel="noopener">Nepali voice triage</a></h3>
         <p>Type a health problem in Nepali and keyword rules look for danger signs. It can miss emergencies. Typing stays in your browser; the microphone uses your browser’s speech service, which may send audio to a server.</p>
         <p class="code"><a class="run" href="projects/nepali-voice-triage/" target="_blank" rel="noopener"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z"/></svg>Run the live demo</a><a href="https://github.com/subarna007/nepali-voice-triage" target="_blank" rel="noopener">GitHub</a></p>
+      </article>
+      <article class="proj" id="d-junior">
+        <div class="frame"><a class="shot" href="projects/junior/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/clips/junior.jpg" width="832" height="520" loading="lazy" alt=""><video src="img/clips/junior.mp4" muted loop playsinline preload="none"></video></a></div>
+        <h3><a href="projects/junior/" target="_blank" rel="noopener">Junior</a></h3>
+        <p>A small Nepali language model I trained from scratch. Ask it about Nepal in Nepali or romanized Nepali. It runs in your browser after a one-time 135 MB download. It often gets facts wrong and its health answers are general information only.</p>
+        <p class="code"><a class="run" href="projects/junior/" target="_blank" rel="noopener"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z"/></svg>Run the live demo</a><a href="https://github.com/subarna007/junior-nepali-llm" target="_blank" rel="noopener">GitHub</a></p>
       </article>
   </div>
   </div>

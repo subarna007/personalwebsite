@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Junior — a Nepali language model about Nepal</title>
+<meta name="description" content="Junior is a 110M-parameter Nepali language model trained from scratch on Nepali news. It runs entirely in your browser.">
+<meta property="og:title" content="Junior — a Nepali language model about Nepal">
+<meta property="og:description" content="A 110M-parameter Nepali model trained from scratch on free GPUs. Ask it about Nepal in Nepali or romanized Nepali; it runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://subarnadahal007.com.np/projects/junior/">
+<link rel="canonical" href="https://subarnadahal007.com.np/projects/junior/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161616'/%3E%3Cpath d='M5 24 L13 11 L17 17 L20 13 L27 24 Z' fill='%23fff'/%3E%3Cpath d='M13 11 L15.2 14.6 L13.6 14 L12 15.2 Z' fill='%23161616' opacity='.25'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #ffffff; --side: #f9f9f9; --ink: #0d0d0d; --ink2: #5d5d5d; --ink3: #8f8f8f;
+    --line: #ececec; --bubble: #f4f4f4; --hover: #efefef; --accent: #b3261e;
+    --font: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #212121; --side: #171717; --ink: #ececec; --ink2: #b4b4b4; --ink3: #8a8a8a;
+      --line: #333; --bubble: #303030; --hover: #2a2a2a; --accent: #ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); display: flex; font-size: 15px; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  /* sidebar */
+  aside { width: 260px; background: var(--side); display: flex; flex-direction: column; padding: 10px; gap: 4px; flex-shrink: 0; transition: margin .2s; }
+  aside.hidden { margin-left: -260px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 8px 10px 14px; font-weight: 600; font-size: 16px; }
+  .logo { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); display: grid; place-items: center; flex-shrink: 0; }
+  .logo svg { width: 20px; height: 20px; }
+  .logo path { fill: var(--bg); }
+  .side-btn { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; text-align: left; width: 100%; font-size: 14px; }
+  .side-btn:hover { background: var(--hover); }
+  .side-label { font-size: 12px; color: var(--ink3); padding: 16px 10px 6px; }
+  #history { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
+  #history .side-btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  #history .side-btn.active { background: var(--hover); }
+  .side-foot { border-top: 1px solid var(--line); padding-top: 8px; font-size: 13px; }
+  .side-foot a { display: flex; gap: 10px; align-items: center; color: var(--ink2); text-decoration: none; padding: 8px 10px; border-radius: 10px; }
+  .side-foot a:hover { background: var(--hover); color: var(--ink); }
+  /* main */
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+  header { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; flex-shrink: 0; }
+  .hl { display: flex; align-items: center; gap: 6px; }
+  .icon-btn { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--ink2); }
+  .icon-btn:hover { background: var(--hover); }
+  .model-name { font-size: 17px; font-weight: 600; padding: 6px 10px; border-radius: 10px; display: flex; align-items: center; gap: 6px; }
+  .model-name small { font-weight: 400; color: var(--ink3); font-size: 13px; }
+  .status { font-size: 12.5px; color: var(--ink2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #d4a017; }
+  .status.ready .dot { background: #22a559; }
+  .status.err .dot { background: var(--accent); }
+  #scroller { flex: 1; overflow-y: auto; }
+  #thread { max-width: 760px; margin: 0 auto; padding: 8px 20px 40px; display: flex; flex-direction: column; gap: 26px; }
+  .msg-user { align-self: flex-end; max-width: 78%; }
+  .msg-user .b { background: var(--bubble); padding: 10px 16px; border-radius: 20px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; }
+  .conv { font-size: 12px; color: var(--ink3); text-align: right; margin-top: 5px; }
+  .msg-bot { display: flex; gap: 14px; align-items: flex-start; }
+  .msg-bot .logo { width: 28px; height: 28px; margin-top: 2px; }
+  .msg-bot .b { line-height: 1.75; white-space: pre-wrap; word-wrap: break-word; padding-top: 3px; min-width: 0; }
+  .meta { font-size: 12px; color: var(--ink3); margin-top: 8px; display: flex; gap: 12px; align-items: center; }
+  .meta button { color: var(--ink3); display: inline-flex; gap: 4px; align-items: center; font-size: 12px; padding: 2px 4px; border-radius: 6px; }
+  .meta button:hover { color: var(--ink); background: var(--hover); }
+  .cursor { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); margin-left: 3px; vertical-align: middle; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  /* empty state */
+  #empty { position: absolute; inset: 56px 0 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; padding-bottom: 12vh; }
+  #empty h1 { font-size: 28px; font-weight: 500; margin: 0 0 8px; letter-spacing: -.01em; text-align: center; }
+  #empty p.sub { color: var(--ink2); margin: 0 0 28px; text-align: center; font-size: 14.5px; }
+  .suggest { width: 100%; max-width: 760px; margin-top: 18px; display: flex; flex-direction: column; }
+  .suggest button { display: flex; align-items: center; gap: 12px; text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink2); border-radius: 0; }
+  .suggest button:hover { background: var(--hover); color: var(--ink); border-radius: 10px; }
+  .suggest svg { color: var(--ink3); flex-shrink: 0; }
+  /* composer */
+  .composer-wrap { padding: 0 20px 10px; flex-shrink: 0; }
+  .composer-wrap.centered { position: static; }
+  .composer { max-width: 760px; margin: 0 auto; border: 1px solid var(--line); background: var(--bg); border-radius: 26px; padding: 12px 12px 10px 18px; box-shadow: 0 4px 18px rgba(0,0,0,.05); }
+  textarea { width: 100%; border: 0; outline: 0; resize: none; font: inherit; font-size: 15.5px; background: transparent; color: var(--ink); max-height: 200px; line-height: 1.5; }
+  textarea::placeholder { color: var(--ink3); }
+  .crow { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink2); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); }
+  #send { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; transition: opacity .15s; }
+  #send:disabled { opacity: .25; cursor: default; }
+  .foot { text-align: center; font-size: 12px; color: var(--ink3); padding: 8px 10px 4px; }
+  .foot a { color: inherit; }
+  .bar { height: 3px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 10px; max-width: 760px; margin-left: auto; margin-right: auto; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .2s; }
+  @media (max-width: 760px) {
+    aside { position: fixed; z-index: 5; height: 100%; }
+    aside:not(.hidden) { box-shadow: 0 0 30px rgba(0,0,0,.15); }
+    .chip .long { display: none; }
+    #empty h1 { font-size: 22px; }
+    .model-name small { display: none; }
+  }
+</style>
+</head>
+<body>
+<aside id="side" class="hidden">
+  <div class="brand"><div class="logo"><svg viewBox="0 0 32 32"><path d="M4 25 L13 10 L17.5 17 L21 12 L28 25 Z"/></svg></div>Junior</div>
+  <button class="side-btn" id="newchat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>नयाँ कुराकानी</button>
+  <div class="side-label">Recent</div>
+  <div id="history"></div>
+  <div class="side-foot">
+    <a href="/papers/Dahal_2026_junior_nepali_llm.pdf" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Research paper</a>
+    <a href="https://github.com/subarna007/junior-nepali-llm" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.4-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.6.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>Code on GitHub</a>
+    <a href="/" ><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Subarna Dahal</a>
+  </div>
+</aside>
+<main>
+  <header>
+    <div class="hl">
+      <button class="icon-btn" id="toggle" aria-label="Toggle sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+      <div class="model-name">Junior <small>110M · trained from scratch</small></div>
+    </div>
+    <div class="status" id="status"><span class="dot"></span><span id="stxt">Loading…</span></div>
+  </header>
+  <div id="scroller"><div id="thread"></div></div>
+  <div id="empty">
+    <h1>नमस्ते! आज के जान्न चाहनुहुन्छ?</h1>
+    <p class="sub">Ask Junior about Nepal — in नेपाली or romanized Nepali (<i>nepal ko rajdhani kaha ho?</i>)</p>
+    <div class="composer-wrap centered" id="slotTop" style="width:100%"></div>
+    <div class="suggest" id="suggest"></div>
+  </div>
+  <div class="composer-wrap" id="slotBottom">
+    <div class="composer" id="composer">
+      <textarea id="input" rows="1" placeholder="Junior लाई सोध्नुहोस्…" aria-label="Message Junior"></textarea>
+      <div class="crow">
+        <span class="chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20 L10 9 L13 14 L15.5 10.5 L20 20 Z"/></svg>Nepal only<span class="long"> · runs in your browser</span></span>
+        <button id="send" disabled aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="bar" id="bar"><i id="barfill"></i></div>
+    <div class="foot">Junior is a small research model and can make mistakes. Health answers are general information only — see a doctor.</div>
+  </div>
+</main>
+<script type="module">
+const $ = s => document.querySelector(s);
+const thread = $("#thread"), input = $("#input"), send = $("#send"), scroller = $("#scroller");
+const SUGGEST = [
+  "नेपालको राजधानी कहाँ हो?", "सगरमाथाको उचाइ कति हो?", "नेपालमा ट्रेकिङका लागि राम्रो ठाउँ कुन हो?",
+  "डेंगु का लक्षण के हुन्?", "नेपालमा खेलकुद क्षेत्रमा के भइरहेको छ?", "pokhara bare bataunuhos",
+];
+const ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>';
+let ready = false, busy = false, chats = [], current = null, msgId = 0, pending = null;
+
+// ---------- storage (best effort) ----------
+const store = {
+  load() { try { return JSON.parse(localStorage.getItem("junior-chats") || "[]"); } catch { return []; } },
+  save() { try { localStorage.setItem("junior-chats", JSON.stringify(chats.slice(0, 30))); } catch {} },
+};
+chats = store.load();
+
+// ---------- layout ----------
+function placeComposer() {
+  const empty = !current || current.messages.length === 0;
+  const hadFocus = document.activeElement === input;
+  $("#empty").style.display = empty ? "flex" : "none";
+  const slot = empty ? $("#slotTop") : $("#slotBottom");
+  if ($("#composer").parentElement !== slot) slot.prepend($("#composer"));
+  if (hadFocus) input.focus();  // moving the box would otherwise drop the cursor
+  $("#slotBottom").querySelector(".foot").style.display = empty ? "none" : "";
+}
+function renderHistory() {
+  const h = $("#history"); h.innerHTML = "";
+  for (const c of chats) {
+    const b = document.createElement("button");
+    b.className = "side-btn" + (c === current ? " active" : "");
+    b.textContent = c.title || "नयाँ कुराकानी";
+    b.onclick = () => { current = c; renderThread(); renderHistory(); if (innerWidth < 760) $("#side").classList.add("hidden"); };
+    h.appendChild(b);
+  }
+}
+function esc(s) { return s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function addUser(m) {
+  const d = document.createElement("div"); d.className = "msg-user";
+  d.innerHTML = `<div class="b">${esc(m.text)}</div>` + (m.converted ? `<div class="conv">→ ${esc(m.converted)}</div>` : "");
+  thread.appendChild(d); return d;
+}
+function addBot(m) {
+  const d = document.createElement("div"); d.className = "msg-bot";
+  d.innerHTML = `<div class="logo"><svg viewBox="0 0 32 32"><path d="M4 25 L13 10 L17.5 17 L21 12 L28 25 Z"/></svg></div><div style="min-width:0"><div class="b"></div><div class="meta"></div></div>`;
+  d.querySelector(".b").textContent = m.text;
+  if (m.done) finishMeta(d, m);
+  thread.appendChild(d); return d;
+}
+function finishMeta(d, m) {
+  const meta = d.querySelector(".meta");
+  meta.innerHTML = `<button class="copy"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy</button>` + (m.tps ? `<span>${m.tps.toFixed(1)} tokens/s · on your device</span>` : "");
+  meta.querySelector(".copy").onclick = e => { navigator.clipboard && navigator.clipboard.writeText(m.text); e.currentTarget.lastChild.textContent = "Copied"; };
+}
+function renderThread() {
+  thread.innerHTML = "";
+  if (current) for (const m of current.messages) (m.role === "user" ? addUser : addBot)(m);
+  placeComposer(); scroller.scrollTop = scroller.scrollHeight;
+}
+function renderSuggest() {
+  const s = $("#suggest"); s.innerHTML = "";
+  for (const q of SUGGEST) { const b = document.createElement("button"); b.innerHTML = ARROW + `<span>${esc(q)}</span>`; b.onclick = () => ask(q); s.appendChild(b); }
+}
+
+// ---------- worker ----------
+const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+const status = $("#status"), stxt = $("#stxt");
+worker.onmessage = (e) => {
+  const m = e.data;
+  if (m.type === "progress") {
+    const pct = Math.min(100, Math.round(100 * m.loaded / m.total));
+    stxt.textContent = `Downloading Junior ${pct}% (${(m.total / 1e6).toFixed(0)} MB, first visit only)`;
+    $("#barfill").style.width = pct + "%";
+  } else if (m.type === "status") { stxt.textContent = "Starting Junior…"; }
+  else if (m.type === "ready") {
+    ready = true; status.classList.add("ready"); stxt.textContent = "Junior is ready"; $("#bar").style.display = "none"; updateSend();
+    if (pending) { const q = pending; pending = null; ask(q); }
+  } else if (m.type === "fatal") { status.classList.add("err"); stxt.textContent = "Could not load Junior: " + m.text; }
+  else if (busy && busy.id === m.id) {
+    if (m.type === "start" && m.converted) {
+      busy.user.converted = m.converted;
+      busy.userEl.insertAdjacentHTML("beforeend", `<div class="conv">→ ${esc(m.converted)}</div>`);
+    } else if (m.type === "token") {
+      busy.bot.text = m.text; busy.el.querySelector(".b").innerHTML = esc(m.text) + '<span class="cursor"></span>';
+      if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 140) scroller.scrollTop = scroller.scrollHeight;
+    } else if (m.type === "done" || m.type === "error") {
+      busy.bot.text = m.type === "done" ? m.text : "माफ गर्नुहोस्, केही समस्या भयो। (" + m.text + ")";
+      busy.bot.tps = m.tps; busy.bot.done = true;
+      busy.el.querySelector(".b").textContent = busy.bot.text; finishMeta(busy.el, busy.bot);
+      busy = false; store.save(); setSendIcon(false); updateSend();
+    }
+  }
+};
+
+// ---------- composer ----------
+function updateSend() { send.disabled = busy ? false : !input.value.trim(); }
+function setSendIcon(stop) {
+  send.innerHTML = stop ? '<svg width="14" height="14" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>'
+    : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  send.setAttribute("aria-label", stop ? "Stop" : "Send");
+}
+input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(200, input.scrollHeight) + "px"; updateSend(); });
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) ask(input.value); } });
+send.onclick = () => { if (busy) worker.postMessage({ type: "stop" }); else ask(input.value); };
+
+function ask(text) {
+  text = (text || "").trim();
+  if (!text || busy) return;
+  input.value = ""; input.style.height = "auto";
+  if (!current) { current = { title: text.slice(0, 40), messages: [] }; chats.unshift(current); renderHistory(); }
+  const user = { role: "user", text }, bot = { role: "bot", text: "" };
+  current.messages.push(user, bot);
+  placeComposer();
+  const userEl = addUser(user), el = addBot(bot);
+  el.querySelector(".b").innerHTML = '<span class="cursor"></span>';
+  scroller.scrollTop = scroller.scrollHeight;
+  busy = { id: ++msgId, user, bot, el, userEl }; setSendIcon(true); updateSend();
+  if (!ready) { el.querySelector(".b").innerHTML = '<span style="color:var(--ink3)">Junior is still loading — your question will be answered as soon as it is ready.</span>'; pending = null; busy.queued = true; }
+  waitAndSend(busy, text);
+}
+function waitAndSend(b, text) {
+  if (!ready) { setTimeout(() => waitAndSend(b, text), 300); return; }
+  if (busy !== b) return;
+  worker.postMessage({ type: "ask", id: b.id, text });
+}
+
+$("#newchat").onclick = () => { if (busy) return; current = null; renderThread(); renderHistory(); input.focus(); };
+$("#toggle").onclick = () => $("#side").classList.toggle("hidden");
+if (innerWidth > 1000) $("#side").classList.remove("hidden");
+renderSuggest(); renderHistory(); renderThread(); input.focus();
+</script>
+</body>
+</html>
