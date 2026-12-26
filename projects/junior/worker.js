@@ -1,7 +1,7 @@
 // Runs Junior off the main thread so the page stays smooth while it thinks.
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.mjs";
 import { Tokenizer } from "./tokenizer.js";
-import { Transliterator, needsTranslit } from "./translit.js";
+import { Transliterator, needsTranslit, looksEnglish } from "./translit.js";
 import { Engine } from "./engine.js";
 
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
@@ -48,6 +48,12 @@ self.onmessage = async (e) => {
   stopFlag = false;
   try {
     let q = m.text, converted = null;
+    if (needsTranslit(q) && looksEnglish(q)) {
+      const msg = "माफ गर्नुहोस्, म नेपाली मात्र बुझ्छु। कृपया नेपालीमा वा रोमनमा (जस्तै: nepal ko rajdhani kaha ho?) सोध्नुहोस्।\n\nSorry, I only understand Nepali. Please ask in Nepali or romanized Nepali.";
+      postMessage({ type: "start", id: m.id, converted: null });
+      postMessage({ type: "done", id: m.id, text: msg, tps: 0 });
+      return;
+    }
     if (needsTranslit(q)) { q = translit.sentence(q); converted = q; }
     postMessage({ type: "start", id: m.id, converted });
     const t0 = performance.now(); let n = 0;

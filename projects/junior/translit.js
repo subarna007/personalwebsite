@@ -8,7 +8,7 @@ const CONS = [
   ["k", ["क"]], ["g", ["ग"]], ["c", ["च"]], ["j", ["ज"]], ["t", ["त", "ट"]], ["d", ["द", "ड"]],
   ["n", ["न", "ण"]], ["p", ["प"]], ["f", ["फ"]], ["b", ["ब"]], ["m", ["म"]], ["y", ["य"]],
   ["r", ["र"]], ["l", ["ल"]], ["w", ["व"]], ["v", ["व"]], ["s", ["स", "श", "ष"]], ["h", ["ह"]],
-  ["z", ["ज"]], ["q", ["क"]], ["x", ["क्स"]],
+  ["z", ["ज"]], ["q", ["क"]], ["x", ["छ", "क्स"]],
 ];
 const CONS_MAP = Object.fromEntries(CONS);
 const VOW = ["aa", "ai", "au", "ee", "ii", "oo", "uu", "a", "i", "u", "e", "o"];
@@ -35,7 +35,25 @@ const COMMON = { ho: "हो", hau: "हौ", hun: "हुन्", cha: "छ", c
   samachar: "समाचार", khabar: "खबर", rajniti: "राजनीति", sarkar: "सरकार",
   pradhanmantri: "प्रधानमन्त्री", paryatan: "पर्यटन", swasthya: "स्वास्थ्य",
   dashain: "दसैँ", dasain: "दसैँ", tihar: "तिहार", team: "टिम", durbar: "दरबार", square: "स्क्वायर",
-  news: "समाचार", world: "विश्व", cup: "कप", hospital: "अस्पताल", school: "विद्यालय" };
+  news: "समाचार", world: "विश्व", cup: "कप", hospital: "अस्पताल", school: "विद्यालय",
+  // chat-style spellings
+  k: "के", ke: "के", kk: "के के", xa: "छ", xha: "छ", chha: "छ", xan: "छन्", xu: "छु", chu: "छु", chhu: "छु",
+  thaxa: "थाहा छ", thacha: "थाहा छ", thaha: "थाहा", nam: "नाम", naam: "नाम", ni: "नि", hai: "है",
+  hajur: "हजुर", ramro: "राम्रो", malai: "मलाई", timilai: "तिमीलाई", tapailai: "तपाईंलाई", man: "मन", parcha: "पर्छ",
+  // places
+  america: "अमेरिका", amerika: "अमेरिका", india: "भारत", bharat: "भारत", china: "चीन", chin: "चीन", japan: "जापान",
+  korea: "कोरिया", qatar: "कतार", dubai: "दुबई", australia: "अस्ट्रेलिया", uk: "बेलायत", london: "लन्डन",
+  lalitpur: "ललितपुर", bhaktapur: "भक्तपुर", chitwan: "चितवन", biratnagar: "विराटनगर", birgunj: "वीरगञ्ज",
+  dharan: "धरान", butwal: "बुटवल", janakpur: "जनकपुर", mustang: "मुस्ताङ", annapurna: "अन्नपूर्ण" };
+// Common English words: if most of a message is English, Junior says it only understands Nepali.
+const ENGLISH = new Set(("a an the is are was were am be do does did you your i me my we our they he she it this that " +
+  "what who where when why how which like love know tell about please can could would should will hello hi hey " +
+  "thanks thank of in on at for to from with and or not no yes good bad best price country capital").split(" "));
+export function looksEnglish(text) {
+  const w = (text.toLowerCase().match(/[a-z]+/g) || []);
+  if (w.length < 2) return false;
+  return w.filter(x => ENGLISH.has(x)).length / w.length >= 0.5;
+}
 const NOT_AFTER_KO = new Set(["ho", "hau", "hun", "hoo", "hou"]);
 const DEV = /[\u0900-\u097F]/;
 const LATIN = /^[A-Za-z]+$/;
