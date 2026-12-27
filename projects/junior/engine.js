@@ -10,7 +10,8 @@ const HEALTH_WORDS = ["रोग", "स्वास्थ्य", "लक्ष�
 // The weights were fine-tuned with the working name HimalGPT; the product is called Junior.
 export function brand(text) {
   return text.replace(/हिमालजीपीटी\s*\(HimalGPT\)/g, "जुनियर (Junior)")
-    .replace(/हिमालजीपीटी/g, "जुनियर").replace(/HimalGPT/g, "Junior");
+    .replace(/हिमालजीपीटी/g, "जुनियर").replace(/HimalGPT/g, "Junior")
+    .replace(/जुनियर\s*\(\s*J[a-z]*\s*\)/g, "जुनियर (Junior)");  // the model sometimes misspells the English name
 }
 
 export function healthNote(question, text) {
