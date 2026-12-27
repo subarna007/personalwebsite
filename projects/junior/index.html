@@ -98,6 +98,7 @@
     #empty h1 { font-size: 22px; }
     .model-name small { display: none; }
   }
+.src{margin-top:6px;font-size:13px;color:var(--muted,#666)}.src summary{cursor:pointer}.src .s{margin:6px 0;line-height:1.5}.src .tag{font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(127,127,127,.15)}
 </style>
 </head>
 <body>
@@ -192,6 +193,13 @@ function addBot(m) {
 function finishMeta(d, m) {
   const meta = d.querySelector(".meta");
   meta.innerHTML = `<button class="copy"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy</button>` + (m.tps ? `<span>${m.tps.toFixed(1)} tokens/s · on your device</span>` : "");
+  const old = d.querySelector(".src"); if (old) old.remove();
+  if (m.sources && m.sources.length) {
+    const det = document.createElement("details"); det.className = "src";
+    det.innerHTML = `<summary>सम्बन्धित स्रोत (${m.sources.length}) · related sources to check</summary>` +
+      m.sources.map((s, i) => `<div class="s"><b>[${i + 1}]</b> <span class="tag">${s.kind === "fact" ? "तथ्य" : "समाचार"}</span> ${esc(s.text)}</div>`).join("");
+    meta.after(det);
+  }
   meta.querySelector(".copy").onclick = e => { navigator.clipboard && navigator.clipboard.writeText(m.text); e.currentTarget.lastChild.textContent = "Copied"; };
 }
 function renderThread() {
@@ -219,9 +227,12 @@ worker.onmessage = (e) => {
     if (pending) { const q = pending; pending = null; ask(q); }
   } else if (m.type === "fatal") { status.classList.add("err"); stxt.textContent = "Could not load Junior: " + m.text; }
   else if (busy && busy.id === m.id) {
-    if (m.type === "start" && m.converted) {
-      busy.user.converted = m.converted;
-      busy.userEl.insertAdjacentHTML("beforeend", `<div class="conv">→ ${esc(m.converted)}</div>`);
+    if (m.type === "start") {
+      if (m.converted) {
+        busy.user.converted = m.converted;
+        busy.userEl.insertAdjacentHTML("beforeend", `<div class="conv">→ ${esc(m.converted)}</div>`);
+      }
+      busy.bot.sources = m.sources || [];
     } else if (m.type === "token") {
       busy.bot.text = m.text; busy.el.querySelector(".b").innerHTML = esc(m.text) + '<span class="cursor"></span>';
       if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 140) scroller.scrollTop = scroller.scrollHeight;

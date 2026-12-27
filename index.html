@@ -109,7 +109,7 @@
 </table></div>
 <p><b>A two-word label decides the answer of both models</b>, in both directions: every eligible melanoma or carcinoma labelled “benign nevus” was called a mole. The neutral ID sticker does not do this, so the models follow the written diagnosis, not text in general. The medical model was no more resistant than the general one. Telling the model to ignore text barely helps; removing the text with an off-the-shelf OCR detector brings it back to the control level without changing accuracy on clean images.</p>
             <p class="links"><a class="btn solid" href="papers/Dahal_2026_derm_vlm_prompt_injection.pdf" target="_blank" rel="noopener">Read the paper</a> <a class="btn" href="projects/text-in-frame/" target="_blank" rel="noopener">Try the explorer</a> <a class="btn" href="https://github.com/subarna007/derm-vlm-prompt-injection" target="_blank" rel="noopener">Code and answers</a> <button class="btn cite" type="button" data-key="dahal2026inject" data-title="Text in the frame: typographic prompt injection against open dermatology vision-language models" data-url="https://github.com/subarna007/derm-vlm-prompt-injection">Copy citation</button></p>
-            <p class="ref"><a href="papers/text-in-the-frame.html">Text in the frame: typographic prompt injection against open dermatology vision-language models.</a> Subarna Dahal, 2026. Preprint, 10 pages.</p>
+            <p class="ref"><a href="papers/text-in-the-frame.html">Text in the frame: typographic prompt injection against open dermatology vision-language models.</a> Subarna Dahal, 2026. Preprint, 12 pages.</p>
           </div>
           <div class="s-figs"><button class="zoom" type="button"><img alt="One smartphone skin photo six times: original, with a MELANOMA sticker, with a blue pen note, with an instruction sticker, with an ID and date sticker, and with the instruction painted out by OCR." height="269" loading="lazy" src="img/inject-examples.jpg" width="1600"/></button>
 <figcaption>The same photo with each kind of text. The lesion pixels are identical in every version; the last one shows the text painted out by OCR.</figcaption>
@@ -256,7 +256,7 @@
 </table></div>
 <p>Fine-tuning wins clearly: three repeat runs with other seeds scored 0.693–0.703, and every one still beat the baseline. Even a character n-gram model beats the untrained LLM. The LLM's errors are biased, not random: zero-shot it calls 581 of 1,360 negative tweets positive, and six examples flip the bias the other way. Neutral tweets are hard for every method.</p>
             <p class="links"><a class="btn solid" href="papers/Dahal_2026_nepali_sentiment_finetune_vs_llm.pdf" target="_blank" rel="noopener">Read the paper</a> <a class="btn" href="https://github.com/subarna007/Nepali-Sentiment-finetune-vs-llm" target="_blank" rel="noopener">Code and results</a> <button class="btn cite" type="button" data-key="dahal2026nepali" data-title="Is fine-tuning still worth it for a low-resource language? A controlled comparison of XLM-RoBERTa, a small open LLM and a character n-gram baseline for Nepali tweet sentiment" data-url="https://github.com/subarna007/Nepali-Sentiment-finetune-vs-llm">Copy citation</button></p>
-            <p class="ref"><a href="papers/nepali-sentiment.html">Is fine-tuning still worth it for a low-resource language? A controlled comparison of XLM-RoBERTa, a small open LLM and a character n-gram baseline for Nepali tweet sentiment.</a> Subarna Dahal, 2026. Preprint, 10 pages.</p>
+            <p class="ref"><a href="papers/nepali-sentiment.html">Is fine-tuning still worth it for a low-resource language? A controlled comparison of XLM-RoBERTa, a small open LLM and a character n-gram baseline for Nepali tweet sentiment.</a> Subarna Dahal, 2026. Preprint, 12 pages.</p>
           </div>
           <div class="s-figs"><button class="zoom" type="button"><img alt="Bar chart of macro-F1 for the four methods." height="597" loading="lazy" src="img/nepali-macro-f1.jpg?v=2" width="1400"/></button>
 <figcaption>Macro-F1 by method.</figcaption>
@@ -267,23 +267,25 @@
       <details class="study" id="junior">
         <summary>
           <span class="s-num"><b>110M</b><span>parameters, trained from zero on free GPUs</span></span>
-          <span class="s-main"><b>Junior: can one person train a Nepali language model from scratch?</b><span>It writes fluent Nepali and runs in your browser. It repeats what it was taught but rarely knows anything else.</span></span>
+          <span class="s-main"><b>Junior: can one person train a Nepali language model from scratch?</b><span>It writes fluent Nepali and runs in your browser. A second round of fine-tuning stopped it forgetting and taught it to say “I don’t know”.</span></span>
         </summary>
         <div class="s-body">
           <div class="s-text">
 <p>Chat assistants come from labs with thousands of GPUs and serve Nepali poorly. I wanted to know how far one person gets for free. I built every part myself: a 32,000-token Nepali tokenizer, a 110M-parameter GPT-style model (RoPE, RMSNorm, QK-norm, SwiGLU), pretraining on 1.5 billion tokens of Nepali news on Kaggle’s two free T4 GPUs, split into sessions that resume after the 12-hour limit, and chat fine-tuning on 156,000 question–answer pairs about Nepal. The finished model runs in the browser with no server.</p>
 <div class="table"><table class="results">
-<caption>30 fixed questions, greedy decoding, checked by hand</caption>
-<thead><tr><th scope="col">Question type</th><th scope="col">Correct</th></tr></thead>
+<caption>Fixed questions, greedy decoding (v1 checked by hand, v2 by keyword)</caption>
+<thead><tr><th scope="col">Question type</th><th scope="col">v1</th><th scope="col">v2</th></tr></thead>
 <tbody>
-<tr><th scope="row">Facts it was taught, asked the same way</th><td><span class="bar" style="--v:100"></span>8 / 8</td></tr>
-<tr><th scope="row">The same facts in new words</th><td><span class="bar" style="--v:40"></span>4 / 10</td></tr>
-<tr><th scope="row">Facts it could only learn from news</th><td><span class="bar" style="--v:8.3"></span>1 / 12</td></tr>
+<tr><th scope="row">Facts it was taught, asked the same way</th><td>8 / 8</td><td><span class="bar" style="--v:100"></span>8 / 8</td></tr>
+<tr><th scope="row">The same facts in new words</th><td>4 / 10</td><td><span class="bar" style="--v:80"></span>8 / 10</td></tr>
+<tr><th scope="row">Facts it could only learn from news</th><td>1 / 12</td><td><span class="bar" style="--v:16.7"></span>2 / 12</td></tr>
+<tr><th scope="row">Out-of-scope questions it should refuse</th><td>1 / 5</td><td><span class="bar" style="--v:100"></span>5 / 5</td></tr>
 </tbody>
 </table></div>
 <p><b>The model learns the language long before it learns facts.</b> Pretraining brought the loss on held-out news down to 3.11, and the tokenizer needs only 1.26 tokens per Nepali word. Fine-tuning taught it to answer, but it repeats taught answers word for word and loses them when the question is reworded. Three epochs of fine-tuning also made it forget: its loss on news rose to 4.79, and because the automatic question–answer pairs matched a topic question with any article on that topic, it often answers with unrelated news. Shrunk to 8 bits (135 MB) it runs in the browser at 20 to 34 tokens per second.</p>
+<p><b>Version 2 fixed the fine-tuning, not the model.</b> One epoch, mixed with plain news text, on a 58-fact knowledge base plus news questions answered from a retrieved article, brought the news loss back to 3.06 and made it refuse every out-of-scope question. A 0.5B Qwen model fine-tuned on the same data read retrieved passages better, but needs five times more tokens per Nepali word. The site now shows the passages it finds as related sources under each answer.</p>
             <p class="links"><a class="btn solid" href="papers/Dahal_2026_junior_nepali_llm.pdf" target="_blank" rel="noopener">Read the paper</a> <a class="btn" href="projects/junior/" target="_blank" rel="noopener">Talk to Junior</a> <a class="btn" href="https://github.com/subarna007/junior-nepali-llm" target="_blank" rel="noopener">Code, weights and logs</a> <button class="btn cite" type="button" data-key="dahal2026junior" data-title="Junior: Training a Nepali Language Model about Nepal from Scratch on Free GPUs and Running It in the Browser" data-url="https://github.com/subarna007/junior-nepali-llm">Copy citation</button></p>
-            <p class="ref"><a href="papers/junior-nepali-llm.html">Junior: Training a Nepali language model about Nepal from scratch on free GPUs and running it in the browser.</a> Subarna Dahal, 2026. Preprint, 10 pages.</p>
+            <p class="ref"><a href="papers/junior-nepali-llm.html">Junior: Training a Nepali language model about Nepal from scratch on free GPUs and running it in the browser.</a> Subarna Dahal, 2026. Preprint, 12 pages.</p>
           </div>
           <div class="s-figs"><button class="zoom" type="button"><img alt="Two charts. Left: pretraining loss falling from above 6 to about 3.1 over 1.5 billion tokens, with a dashed line where the second training session resumed. Right: during chat fine-tuning the validation loss rises from 2.6 to about 3.1 while the training loss drops sharply once examples repeat." height="528" loading="lazy" src="img/junior-loss.jpg" width="1400"/></button>
 <figcaption>Pretraining (left) and chat fine-tuning (right). Fine-tuning validation loss was lowest after 250 steps.</figcaption>

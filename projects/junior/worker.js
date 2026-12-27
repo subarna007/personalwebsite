@@ -3,12 +3,13 @@ import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/o
 import { Tokenizer } from "./tokenizer.js";
 import { Transliterator, needsTranslit, looksEnglish } from "./translit.js";
 import { Engine } from "./engine.js";
+import { BM25, MIN_SCORE } from "./retrieval.js";
 
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
 
-const CACHE = "junior-model-v1";
-let engine = null, translit = null, stopFlag = false;
+let CACHE = "junior-model-v1";
+let engine = null, translit = null, search = null, stopFlag = false;
 
 async function fetchCached(url, onBytes) {
   let cache = null;
@@ -25,6 +26,8 @@ async function fetchCached(url, onBytes) {
 
 async function load() {
   const meta = await (await fetch("model/model.json")).json();
+  CACHE = "junior-model-" + (meta.version || "v1");
+  try { for (const k of await caches.keys()) if (k.startsWith("junior-model-") && k !== CACHE) await caches.delete(k); } catch (e) { /* no cache api */ }
   const tok = new Tokenizer(await (await fetch("tokenizer.json")).json());
   let loaded = 0;
   const report = n => { loaded += n; postMessage({ type: "progress", loaded, total: meta.bytes }); };
@@ -37,6 +40,12 @@ async function load() {
   let freq = null;
   try { freq = new Uint8Array(await (await fetch("token_freq.bin")).arrayBuffer()); } catch (e) { /* optional */ }
   translit = new Transliterator(tok, freq);
+  if (meta.retrieval) {  // v2 reads retrieved passages before answering
+    try {
+      const c = await (await fetch(meta.retrieval)).json();
+      search = { bm: new BM25(c.passages, 1.2, 0.75, c.index), nKb: c.n_kb };
+    } catch (e) { search = null; }
+  }
   await engine.reply("नमस्ते", null, { maxNewTokens: 1 }); // warm-up
   postMessage({ type: "ready" });
 }
@@ -55,10 +64,20 @@ self.onmessage = async (e) => {
       return;
     }
     if (needsTranslit(q)) { q = translit.sentence(q); converted = q; }
-    postMessage({ type: "start", id: m.id, converted });
+    let prompt = q, sources = [];
+    if (search) {
+      const hits = search.bm.search(q, 3);
+      if (hits.length && hits[0][1] >= MIN_SCORE) {
+        sources = hits.filter(([, s]) => s >= MIN_SCORE * 0.5)
+          .map(([d]) => ({ text: search.bm.passages[d], kind: d < search.nKb ? "fact" : "news" }));
+      }
+      // v2 answers from what it learned; the passages are shown as related reading, not fed to the model
+      // (a 110M model reads passages less reliably than it recalls facts: see the paper)
+    }
+    postMessage({ type: "start", id: m.id, converted, sources });
     const t0 = performance.now(); let n = 0;
-    const answer = await engine.reply(q, (text) => { n++; postMessage({ type: "token", id: m.id, text }); },
-      { shouldStop: () => stopFlag });
+    const answer = await engine.reply(prompt, (text) => { n++; postMessage({ type: "token", id: m.id, text }); },
+      { shouldStop: () => stopFlag, healthFor: q });
     postMessage({ type: "done", id: m.id, text: answer, tps: n / ((performance.now() - t0) / 1000) });
   } catch (err) {
     postMessage({ type: "error", id: m.id, text: String(err && err.message || err) });

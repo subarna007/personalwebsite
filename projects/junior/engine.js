@@ -76,6 +76,6 @@ export class Engine {
       if (opt.shouldStop()) break;
       ({ logits, pk, pv, P } = await this.step([next], pk, pv));
     }
-    return healthNote(question, brand(this.tok.decode(gen)).trim());
+    return healthNote(opt.healthFor || question, brand(this.tok.decode(gen)).trim());
   }
 }
