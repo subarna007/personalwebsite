@@ -241,7 +241,7 @@ function explain(fen, uci, after, prev) {
   const direct = tg.filter(s => mine.includes(s)), withK = g.inCheck() && mine.some(s => B[s] && B[s].type === 'k' && B[s].color === op);
   const nm = s => `the ${NAME[B[s].type]} on ${s}`;
   if (withK && direct.length && direct.every(s => B[s].type === 'p')) out.push(`It also attacks ${listAnd(direct.slice(0, 2).map(nm))}.`);
-  else if (hangs === 0 && direct.length + (withK ? 1 : 0) >= 2) out.push(`${direct.some(s => B[s].type === 'p') ? 'It' : 'It is a fork: it'} attacks ${listAnd([...(withK ? ['the king'] : []), ...direct.map(nm)])} at the same time.`);
+  else if (hangs === 0 && direct.length + (withK ? 1 : 0) >= 2) out.push(`${withK || direct.some(s => B[s].type !== 'p') ? 'It is a fork: it' : 'It'} attacks ${listAnd([...(withK ? ['the king'] : []), ...direct.map(nm)])} at the same time.`);
   else if (tg.length && hangs === 0) out.push(`It threatens ${listAnd(tg.slice(0, 2).map(nm))}.`);
   const pin = castle ? null : pinnedBy(B, mv.to);
   if (pin && B[pin].type !== 'p' && !(A[mv.from] && pinnedBy(A, mv.from) === pin)) out.push(`It pins ${nm(pin)} to the king.`);
@@ -431,3 +431,60 @@ const IDEAS = [
   ['Indian', 'Black stops e4 with the knight and waits to choose a setup.']
 ];
 const ideaOf = n => (IDEAS.find(([k]) => n.startsWith(k)) || [])[1] || '';
+
+/* ---------- what a move does, for the arrows and their icons ---------- */
+const TACTICS = { mate: 'Checkmate', fork: 'Fork', pin: 'Pin', skewer: 'Skewer', discover: 'Discovered check', free: 'Free to take', promote: 'Promotion', shield: 'Protects' };
+function skewered(m, s) { // slider hits a big piece with a smaller one behind it
+  const p = m[s], f = FILES.indexOf(s[0]), r = +s[1] - 1; if (!p || !'brq'.includes(p.type)) return null;
+  for (const [a, b] of [...(p.type !== 'r' ? DIAG : []), ...(p.type !== 'b' ? ORTH : [])]) {
+    let first = null;
+    for (let i = 1; i < 8; i++) {
+      const x = f + a * i, y = r + b * i; if (x < 0 || x > 7 || y < 0 || y > 7) break; const t = sq(x, y), q = m[t]; if (!q) continue;
+      if (q.color === p.color) break;
+      if (!first) { if (VAL[q.type] <= VAL[p.type]) break; first = t; } else { if (q.type !== 'p' && VAL[q.type] < VAL[m[first].type]) return [first, t]; break; }
+    }
+  }
+  return null;
+}
+/* {kind, arrows: [[from, to, 'good' | 'bad']]} for a move; kind may be null */
+function idea(fen, uci, prev) {
+  const g = new Chess(fen), m = g.move(toMove(uci)), A = boardMap(fen), B = boardMap(g.fen()), me = m.color, op = other(me), to = m.to;
+  const king = Object.keys(B).find(s => B[s].type === 'k' && B[s].color === op), hits = reach(B, to), safe = see(B, to, op) === 0;
+  if (g.isCheckmate()) return { kind: 'mate', arrows: hits.includes(king) ? [[to, king, 'good']] : [] };
+  if (m.promotion) return { kind: 'promote', arrows: [] };
+  if (m.san.startsWith('O-O')) return { kind: null, arrows: [] };
+  const aims = hits.filter(s => B[s] && B[s].color === op && (s === king || see(B, s, me) >= 100));
+  if (safe && aims.length > 1 && aims.some(s => B[s].type !== 'p')) return { kind: 'fork', arrows: aims.sort((x, y) => VAL[B[y].type] - VAL[B[x].type]).slice(0, 3).map(s => [to, s, 'good']) };
+  if (g.inCheck() && !hits.includes(king)) { const d = attackersOf(B, king, me)[0]; return { kind: 'discover', arrows: d ? [[d, king, 'good']] : [] }; }
+  const sk = safe && skewered(B, to); if (sk) return { kind: 'skewer', arrows: [[to, sk[1], 'good']] };
+  const pin = safe && pinnedBy(B, to); if (pin && B[pin].type !== 'p') return { kind: 'pin', arrows: [[to, king, 'good']] };
+  if (m.captured && safe && !(prev && prev.captured && prev.to === to) && !attackersOf(A, to, op).length) return { kind: 'free', arrows: [] };
+  const saved = Object.keys(B).filter(s => s !== to && B[s].color === me && B[s].type !== 'k' && A[s] && A[s].color === me && see(A, s, op) >= 100 && see(B, s, op) === 0 && hits.includes(s));
+  if (saved.length) { const s = saved[0], by = attackersOf(B, s, op)[0]; return { kind: 'shield', arrows: [...(by ? [[by, s, 'bad']] : []), [to, s, 'good']] }; }
+  if (aims.length && safe) return { kind: null, arrows: aims.slice(0, 2).map(s => [to, s, 'good']) };
+  if ('nb'.includes(m.piece) && m.from[1] === (me === 'w' ? '1' : '8')) return { kind: null, arrows: hits.filter(s => ['d4', 'e4', 'd5', 'e5'].includes(s)).slice(0, 2).map(s => [to, s, 'good']) };
+  return { kind: null, arrows: [] };
+}
+
+/* ---------- opening habits, checked over your first ten moves ---------- */
+function principles(fens, mv, me) {
+  const mine = mv.map((m, i) => i).filter(i => fens[i].split(' ')[1] === me).slice(0, 10), n = mine.length, out = [], op = other(me), home = me === 'w' ? '1' : '8';
+  if (n < 5) return out;
+  const c = mine.slice(0, 4).some(i => ['d4', 'e4', 'd5', 'e5'].includes(mv[i].uci.slice(2, 4)) && /^[a-h]/.test(mv[i].san));
+  out.push({ ok: c, t: c ? 'You put a pawn in the centre early.' : 'You did not put a pawn in the centre in your first 4 moves.', i: c ? null : mine[3] });
+  const q = mine.slice(0, 6).find(i => mv[i].san[0] === 'Q' && !mv[i].captured);
+  out.push({ ok: q === undefined, t: q === undefined ? 'You kept the queen home early on.' : `You brought the queen out early with ${mv[q].san}. Smaller pieces can chase it.`, i: q === undefined ? null : q });
+  const moved = new Set(); let twice;
+  for (const i of mine.slice(0, 8)) {
+    const a = mv[i].uci.slice(0, 2), b = mv[i].uci.slice(2, 4), p = boardMap(fens[i]);
+    if ('nb'.includes(p[a].type)) { if (moved.has(a) && !mv[i].captured && see(p, a, op) < 100 && twice === undefined) twice = i; moved.delete(a); moved.add(b); }
+  }
+  out.push({ ok: twice === undefined, t: twice === undefined ? 'You did not waste time moving one piece again and again.' : `You moved the same piece twice with ${mv[twice].san} while others were still at home.`, i: twice === undefined ? null : twice });
+  if (n === 10) {
+    const last = mine[9], B = boardMap(fens[last + 1]), left = ['b', 'g', 'c', 'f'].filter(f => { const x = B[f + home]; return x && x.color === me && x.type === ('bg'.includes(f) ? 'n' : 'b'); }).length;
+    out.push({ ok: left < 2, t: left < 2 ? 'You got your knights and bishops out.' : `After 10 moves, ${left} of your knights and bishops were still at home.`, i: left < 2 ? null : last });
+    const k = mine.some(i => mv[i].san.startsWith('O-O'));
+    out.push({ ok: k, t: k ? 'You castled in time.' : 'You had not castled by move 10, so your king stayed in the middle.', i: k ? null : last });
+  }
+  return out;
+}
