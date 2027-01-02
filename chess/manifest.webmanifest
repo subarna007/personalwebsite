@@ -1,6 +1,6 @@
 {
- "name": "Chess practice",
- "short_name": "Chess",
+ "name": "Chess book",
+ "short_name": "Chess book",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

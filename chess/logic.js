@@ -1,4 +1,4 @@
-/* Chess logic that has no screen code: engine, bot levels, openings, move explanations, review.
+/* Chess logic that has no screen code: engine, openings, move explanations, lessons.
    Uses window.ChessLib (chess.js) and window.SF_JS / window.SF_WASM (Stockfish, base64). */
 const { Chess } = ChessLib;
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -66,40 +66,6 @@ class Engine {
 /* ---------- scores (always from White's side) ---------- */
 const winPct = l => l.mate !== null && l.mate !== undefined ? (l.mate > 0 ? 100 : 0) : 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * clamp(l.cp, -1500, 1500))) - 1);
 const evalText = l => l.over ? l.over : l.mate !== null && l.mate !== undefined ? (l.mate > 0 ? 'M' : '-M') + Math.abs(l.mate) : (l.cp > 0 ? '+' : '') + (l.cp / 100).toFixed(1);
-
-/* ---------- the 20 levels ----------
-   1-10: look a few moves ahead, then pick between candidate moves with human-like error.
-   11-19: Stockfish's own rating limiter. 20: Stockfish with no limit. */
-const LEVELS = [null,
-  { d: 1, t: 400, r: .5, est: 200 }, { d: 1, t: 310, r: .38, est: 300 }, { d: 1, t: 245, r: .27, est: 400 }, { d: 2, t: 195, r: .22, est: 500 },
-  { d: 2, t: 155, r: .165, est: 650 }, { d: 2, t: 125, r: .12, est: 800 }, { d: 3, t: 102, r: .09, est: 950 }, { d: 3, t: 88, r: .07, est: 1100 },
-  { d: 4, t: 74, r: .052, est: 1200 }, { d: 4, t: 64, r: .038, est: 1350 },
-  { elo: 1500, est: 1500 }, { elo: 1650, est: 1650 }, { elo: 1800, est: 1800 }, { elo: 1950, est: 1950 }, { elo: 2100, est: 2100 },
-  { elo: 2300, est: 2300 }, { elo: 2500, est: 2500 }, { elo: 2750, est: 2750 }, { elo: 3000, est: 3000 }, { full: 1, est: 0 }];
-const TIER = l => l <= 4 ? 'Beginner' : l <= 8 ? 'Casual' : l <= 12 ? 'Club player' : l <= 16 ? 'Expert' : l <= 19 ? 'Master' : 'Full Stockfish';
-const levelInfo = l => l === 20 ? 'Full strength, no limit' : `About ${LEVELS[l].est} rating`;
-
-async function botMove(eng, level, startFen, ucis, fen, budget = 1200) {
-  const L = LEVELS[level], g = new Chess(fen), legal = g.moves({ verbose: true });
-  if (startFen === START && ucis.length < 8 && level > 3) {       // play varied, known openings
-    const opts = bookNext(ucis); if (opts.length && Math.random() < .9) return opts[Math.floor(Math.random() * opts.length)];
-  }
-  if (legal.length === 1) return legal[0].lan;
-  if (L.d) {
-    if (Math.random() < L.r) return legal[Math.floor(Math.random() * legal.length)].lan;
-    const r = await eng.run({ fen: startFen, moves: ucis, depth: L.d, multi: 40 });
-    if (r.aborted || !r.lines.length) return r.aborted ? null : r.best;
-    const sg = g.turn() === 'w' ? 1 : -1;
-    const sc = r.lines.map(l => l.mate !== null ? Math.sign(l.mate) * sg * 1200 : clamp(l.cp * sg, -1000, 1000));
-    const top = Math.max(...sc), w = sc.map(s => Math.exp((s - top) / L.t));
-    let x = Math.random() * w.reduce((a, b) => a + b, 0);
-    for (let i = 0; i < w.length; i++) if ((x -= w[i]) <= 0) return r.lines[i].pv[0];
-    return r.lines[0].pv[0];
-  }
-  const time = Math.min(budget, L.full ? 1500 : 250 + (level - 11) * 60);
-  const r = await eng.run({ fen: startFen, moves: ucis, time, elo: L.elo });
-  return r.aborted ? null : r.best;
-}
 
 /* ---------- openings ---------- */
 const OPENINGS = `King's Pawn Opening|e4
@@ -273,18 +239,18 @@ function explain(fen, uci, after, prev) {
   // threats that were not there before
   const tg = Object.keys(B).filter(s => B[s].color === op && B[s].type !== 'k' && see(B, s, me) >= 100 && !(A[s] && see(A, s, me) >= 100));
   const direct = tg.filter(s => mine.includes(s)), withK = g.inCheck() && mine.some(s => B[s] && B[s].type === 'k' && B[s].color === op);
-  const nm = s => `${NAME[B[s].type]} on ${s}`;
-  if (withK && direct.length && direct.every(s => B[s].type === 'p')) out.push(`It also attacks the ${listAnd(direct.slice(0, 2).map(nm))}.`);
-  else if (hangs === 0 && direct.length + (withK ? 1 : 0) >= 2) out.push(`${direct.some(s => B[s].type === 'p') ? 'It' : 'It is a fork: it'} attacks the ${listAnd([...(withK ? ['king'] : []), ...direct.map(nm)])} at the same time.`);
-  else if (tg.length && hangs === 0) out.push(`It threatens the ${listAnd(tg.slice(0, 2).map(nm))}.`);
+  const nm = s => `the ${NAME[B[s].type]} on ${s}`;
+  if (withK && direct.length && direct.every(s => B[s].type === 'p')) out.push(`It also attacks ${listAnd(direct.slice(0, 2).map(nm))}.`);
+  else if (hangs === 0 && direct.length + (withK ? 1 : 0) >= 2) out.push(`${direct.some(s => B[s].type === 'p') ? 'It' : 'It is a fork: it'} attacks ${listAnd([...(withK ? ['the king'] : []), ...direct.map(nm)])} at the same time.`);
+  else if (tg.length && hangs === 0) out.push(`It threatens ${listAnd(tg.slice(0, 2).map(nm))}.`);
   const pin = castle ? null : pinnedBy(B, mv.to);
-  if (pin && B[pin].type !== 'p' && !(A[mv.from] && pinnedBy(A, mv.from) === pin)) out.push(`It pins the ${nm(pin)} to the king.`);
+  if (pin && B[pin].type !== 'p' && !(A[mv.from] && pinnedBy(A, mv.from) === pin)) out.push(`It pins ${nm(pin)} to the king.`);
   // friends it protects
   const saved = Object.keys(B).filter(s => s !== mv.to && B[s].color === me && B[s].type !== 'k' && A[s] && A[s].color === me && see(A, s, op) >= 100 && see(B, s, op) === 0);
   if (saved.length && !castle) {
     const gone = mv.captured ? saved.filter(s => A[mv.to] && reach(A, mv.to).includes(s)) : [], held = saved.filter(s => !gone.includes(s));
-    if (gone.length) out.push(`It removes the piece that was attacking the ${listAnd(gone.slice(0, 2).map(nm))}.`);
-    if (held.length) out.push(`It protects the ${listAnd(held.slice(0, 2).map(nm))}.`);
+    if (gone.length) out.push(`It removes the piece that was attacking ${listAnd(gone.slice(0, 2).map(nm))}.`);
+    if (held.length) out.push(`It protects ${listAnd(held.slice(0, 2).map(nm))}.`);
   }
   // quiet strategy
   const home = me === 'w' ? '1' : '8', rank = me === 'w' ? +mv.to[1] : 9 - mv.to[1];
@@ -364,31 +330,104 @@ function accuracy(list) {
   const mean = list.reduce((a, b) => a + b, 0) / list.length, har = list.length / list.reduce((a, b) => a + 1 / Math.max(b, 5), 0);
   return Math.round((mean + har) / 2);
 }
-/* full sentence set for one reviewed move */
-function reviewText(fen, mv, before, after, j, prev) {
-  const c = fen.split(' ')[1], op = other(c), out = [], best = before[0].pv[0];
-  const bestSan = pvSan(fen, [best], 1)[0];
-  if (['inaccuracy', 'mistake', 'blunder'].includes(j.kind)) {
-    const g = new Chess(fen); const m = g.move(toMove(mv.uci));
-    const mateFor = after.mate !== null && after.mate !== undefined && (after.mate > 0) === (op === 'w');
-    const hadMate = before[0].mate !== null && before[0].mate !== undefined && (before[0].mate > 0) === (c === 'w');
-    if (mateFor && after.mate) out.push(`It allows ${cname(op)} to force checkmate in ${Math.abs(after.mate)}${after.pv[0] ? `, starting with ${pvSan(g.fen(), after.pv, 1)[0]}` : ''}.`);
-    else if (hadMate) out.push(`It misses a forced checkmate in ${Math.abs(before[0].mate)}.`);
-    if (!mateFor && after.pv.length) {
-      const got = m.captured ? VAL[m.captured] : 0, lost = -(got + lineSwing(g.fen(), after.pv, c)), r = pvSan(g.fen(), after.pv, 1)[0];
-      if (worth(lost)) out.push(`After ${r} it loses ${worth(lost)}.`);
-      else {
-        const gain = lineSwing(fen, before[0].pv, c);
-        if (worth(gain + Math.min(0, lost)) && gain > 0) out.push(`It misses a chance to win ${worth(gain)}.`);
-        else out.push(`${cname(op)}'s strong reply is ${r}. ${explain(g.fen(), after.pv[0], null, m)[0] || ''}`.trim());
-      }
-    }
-    if (bestSan && best !== mv.uci) out.push(`Better was ${bestSan}. ${explain(fen, best, null, prev).slice(0, 2).join(' ')}`.trim());
-    return out;
-  }
-  if (j.kind === 'brilliant') out.push('A sound sacrifice: the piece can be taken, but the position holds up.');
-  if (j.kind === 'great') out.push('The only good move here. Every other move was clearly worse.');
-  out.push(...explain(fen, mv.uci, after, prev));
-  if (j.kind === 'good' && bestSan) out.push(`${bestSan} was slightly better.`);
-  return out;
+
+/* ---------- a move in plain words ---------- */
+function words(fen, uci) {
+  const g = new Chess(fen), m = g.move(toMove(uci)), t = m.san[m.san.length - 1];
+  const base = m.san.startsWith('O-O-O') ? 'castle queenside' : m.san.startsWith('O-O') ? 'castle kingside'
+    : `${NAME[m.piece]} ${m.captured ? `takes the ${NAME[m.captured]} on` : 'to'} ${m.to}${m.promotion ? `, becoming a ${NAME[m.promotion]}` : ''}`;
+  return base + (t === '#' ? ', checkmate' : t === '+' ? ', check' : '');
 }
+const isMateFor = (l, c) => l.mate !== null && l.mate !== undefined && (l.mate > 0) === (c === 'w');
+
+/* ---------- what each kind of mistake teaches ---------- */
+const THEMES = {
+  mated: ['Checkmate allowed', 'Before every move, look at your own king first. Ask: does my opponent have a check next move, and where would my king go?'],
+  missmate: ['Checkmate missed', 'When their king is open, look at every check you have before any other move. Checks leave the fewest replies.'],
+  hangmove: ['Moved a piece where it could be taken', 'Before you let go of a piece, look at the square it lands on. Count who attacks it and who defends it.'],
+  ignored: ['Left an attacked piece alone', 'After each move by your opponent, ask: what does that attack? Save that piece first, or make a bigger threat.'],
+  unguard: ['Took away a defender', 'A piece may be guarding something. Before you move it, check what it was protecting.'],
+  tactic: ['Walked into a tactic', 'Look one step further: after your move, check every capture and every check your opponent has.'],
+  misswin: ['Missed a chance to win material', 'Before a quiet move, look at all your captures, even ones that seem strange. Free pieces decide most games.'],
+  stale: ['Let a won game become a draw', 'When you are far ahead, make sure your opponent still has a legal move after yours.'],
+  threat: ['Allowed a strong threat', 'After your move, imagine it is your opponent\'s turn. Can one move attack two of your pieces, or something you cannot defend?'],
+  opening: ['Lost time in the opening', 'In the first ten moves: take the centre, bring out knights and bishops, castle. Move each piece once.'],
+  plan: ['Let the position get worse', 'When nothing is under attack, find your worst placed piece and improve it. First check what your opponent wants.']
+};
+
+/* A lesson for a wrong move, spoken to the player who made it. */
+function lesson(fen, mv, before, after, prev, moveNo) {
+  const c = fen.split(' ')[1], op = other(c), g = new Chess(fen), m = g.move(toMove(mv.uci));
+  const A = boardMap(fen), B = boardMap(g.fen()), why = []; let theme = 'plan';
+  const best = before[0].pv[0], reply = after.pv[0], rs = reply ? pvSan(g.fen(), [reply], 1)[0] : '', rw = reply ? words(g.fen(), reply) : '';
+  const played = (m.captured ? VAL[m.captured] : 0) + (reply ? lineSwing(g.fen(), after.pv, c) : 0), could = lineSwing(fen, before[0].pv, c);
+  const how = reply ? explain(g.fen(), reply, null, m) : [];
+  if (isMateFor(after, op)) {
+    theme = 'mated'; const n = Math.abs(after.mate);
+    why.push(n === 1 ? `It lets your opponent checkmate you at once with ${rs} (${rw}).` : `Your opponent can now force checkmate in ${n} moves. It starts with ${rs} (${rw}).`);
+  } else if (g.isGameOver() && !g.isCheckmate()) { theme = 'stale'; why.push('It ends the game as a draw, and you were better.');
+  } else if (isMateFor(before[0], c) && !isMateFor(after, c)) {
+    theme = 'missmate'; const n = Math.abs(before[0].mate);
+    why.push(n === 1 ? 'You had checkmate in one move and missed it.' : `You had a forced checkmate in ${n} moves and missed it.`);
+  } else if (played <= -90 && could - played >= 90) {
+    const r = new Chess(g.fen()).move(toMove(reply)), nm = s => `${NAME[B[s].type]} on ${s}`;
+    if (r.captured && B[r.to]) {
+      const s = r.to, by = `${rs} (${rw})`;
+      if (s === m.to) { theme = m.captured ? 'tactic' : 'hangmove'; why.push(m.captured ? `You take the ${NAME[m.captured]}, but your opponent takes back with ${by}.` : `Your ${NAME[m.piece]} is not safe on ${s}. Your opponent takes it with ${by}.`); }
+      else if (see(A, s, op) >= 90) { theme = 'ignored'; why.push(`Your ${nm(s)} was already under attack, and this move does not save it. Your opponent takes it with ${by}.`); }
+      else if (see(B, s, op) >= 90) { theme = 'unguard'; why.push(`After this move your ${nm(s)} can be taken: ${by}.`); }
+      else { theme = 'tactic'; why.push(`Your opponent has a strong capture: ${by}.`); }
+    } else { theme = 'tactic'; why.push(`Nothing is taken at once, but ${rs} (${rw}) is strong. ${how[0] || ''}`.trim()); }
+    why.push(`When the captures stop, you are down ${worth(-played)} from this.`);
+  } else if (could >= 90 && could - played >= 90) {
+    theme = 'misswin'; why.push(`You could have won ${worth(could - Math.max(0, played))} here, and this move lets it go.`);
+  } else {
+    const idle = m.piece === 'q' || m.piece === 'k' || (m.piece === 'p' && 'abgh'.includes(m.from[0])) || ('nb'.includes(m.piece) && m.from[1] !== (c === 'w' ? '1' : '8'));
+    theme = /at the same time|threatens|attacks|pins/.test(how[0] || '') ? 'threat' : moveNo <= 10 && idle && !m.captured && !/takes/.test(rw) ? 'opening' : 'plan';
+    why.push('It does not lose a piece, but it makes your position worse.');
+    if (reply) why.push(`Your opponent's best answer is ${rs} (${rw}). ${how[0] || ''}`.trim());
+  }
+  return { theme, why, best, bestSan: pvSan(fen, [best], 1)[0], bestWords: words(fen, best), bestWhy: explain(fen, best, null, prev).filter(x => !x.startsWith('Note that')).slice(0, 3) };
+}
+
+/* ---------- opening ideas, matched by the start of the name ---------- */
+const IDEAS = [
+  ['Italian Game', 'White points the bishop at f7, the weakest square near Black\'s king. Both sides castle early, then fight over the d4 push.'],
+  ['Two Knights', 'Black attacks e4 at once. White can go for f7 with Ng5, or play quietly with d3.'],
+  ['Evans', 'White gives a pawn to win time, then builds a big centre with c3 and d4 and attacks fast.'],
+  ['Ruy Lopez', 'White attacks the knight that guards e5. The plan is slow pressure: castle, c3, then d4.'],
+  ['Scotch', 'White opens the centre right away. Pieces come out quickly and both kings should castle soon.'],
+  ['Four Knights', 'Everyone develops knights first. It is solid and even, and the fight starts when someone plays d4 or Bb5.'],
+  ['Vienna', 'White brings the knight out first so that the f-pawn is free to push to f4 and attack.'],
+  ['King\'s Gambit', 'White offers a pawn to open the f-file and attack f7. It is sharp, and White\'s own king can be in danger.'],
+  ['Petrov', 'Black copies White and attacks e4. After taking e5, White should chase the knight before grabbing more.'],
+  ['Philidor', 'Black guards e5 with a pawn. It is solid but blocks the bishop, so White takes space with d4.'],
+  ['Sicilian', 'Black trades a side pawn for a centre pawn. White gets faster pieces and attacks the king, Black plays on the c-file.'],
+  ['French', 'Black builds a wall on e6 and d5, then hits White\'s centre with c5. The bishop on c8 is Black\'s problem piece.'],
+  ['Caro-Kann', 'Black backs up d5 with the c-pawn. It is very solid, and the c8 bishop can get out before e6.'],
+  ['Scandinavian', 'Black attacks e4 at once. White wins time by attacking the queen when it takes back on d5.'],
+  ['Pirc', 'Black lets White build a big centre, then attacks it with the g7 bishop and pawn pushes.'],
+  ['Modern', 'Black lets White build a big centre, then attacks it with the g7 bishop and pawn pushes.'],
+  ['Alekhine', 'Black invites White\'s pawns to chase the knight, then attacks those pawns later.'],
+  ['Queen\'s Gambit Accepted', 'Black takes the c4 pawn but rarely keeps it. White gets the centre with e3 or e4 and takes the pawn back.'],
+  ['Queen\'s Gambit', 'White offers the c-pawn to pull Black\'s d5 pawn away. Black usually holds the centre with e6 or c6.'],
+  ['Slav', 'Black holds d5 with c6 and keeps the c8 bishop free to come out.'],
+  ['Semi-Slav', 'Black builds a very solid triangle of pawns on c6, d5 and e6, then looks for c5 or e5.'],
+  ['London', 'White gets the bishop to f4, then e3, c3, Nf3 and Bd3. The same setup works against almost anything.'],
+  ['King\'s Indian Defence', 'Black gives White the centre, castles, then strikes back with e5 and attacks on the king\'s side.'],
+  ['King\'s Indian, Classical', 'Black gives White the centre, castles, then strikes back with e5 and attacks on the king\'s side.'],
+  ['King\'s Indian Attack', 'White castles behind a g2 bishop first, then plays d3, Nbd2 and e4.'],
+  ['Grünfeld', 'Black lets White build a big centre, then attacks it with the g7 bishop and c5.'],
+  ['Nimzo', 'Black pins the knight on c3 to stop e4, and is happy to trade bishop for knight to damage White\'s pawns.'],
+  ['Queen\'s Indian', 'Black controls e4 from far away with a bishop on b7.'],
+  ['Catalan', 'White\'s g2 bishop presses on d5 and the queen\'s side for the whole game.'],
+  ['Benoni', 'Black lets White have space, then plays on the queen\'s side with b5 and uses the open e-file.'],
+  ['Dutch', 'Black takes control of e4 with the f-pawn and aims for a king\'s side attack. The king gets a little open.'],
+  ['English', 'White controls d5 from the side with the c-pawn, often with a bishop on g2.'],
+  ['Réti', 'White waits with the centre pawns and attacks d5 from the sides.'],
+  ['Bishop\'s', 'White aims at f7 early and keeps the f-pawn free to push.'],
+  ['King\'s', 'White opens lines for the queen and bishop. Next come Nf3, a bishop move, and castling.'],
+  ['Queen\'s Pawn', 'White takes the centre with a pawn the queen already guards. c4 or Bf4 usually follows.'],
+  ['Indian', 'Black stops e4 with the knight and waits to choose a setup.']
+];
+const ideaOf = n => (IDEAS.find(([k]) => n.startsWith(k)) || [])[1] || '';
