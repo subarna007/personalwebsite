@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="book-version" content="chess-9">
+<meta name="book-version" content="chess-10">
 <title>Chess book</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -606,7 +606,7 @@ const TIC = {
   shield: L1('M12 5.500l5.500 2v4c0 3.400-2.300 5.600-5.500 7-3.200-1.400-5.500-3.600-5.500-7v-4Z')
 };
 const tic = (k, col) => `<circle cx="12" cy="12" r="11" fill="${col}" stroke="#fff" stroke-width="1.200"/>${glyph(TIC[k])}`;
-const COL = { good: '#37c98b', best: '#3c8cff', bad: '#f0483e' };
+const COL = { good: '#37c98b', best: '#3c8cff', bad: '#f0483e', go: '#ffab1f' };
 /* the coach: an original little pawn with glasses */
 const COACH = '<svg viewBox="0 0 76 96" aria-hidden="true"><path d="M14 92c0-20 8-24 13-36h22c5 12 13 16 13 36Z" fill="#4fd1a5" stroke="#11352a" stroke-width="3" stroke-linejoin="round"/><path d="M22 56h32" stroke="#11352a" stroke-width="7" stroke-linecap="round"/><path d="M22 56h32" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="30" r="22" fill="#b9f0dc" stroke="#11352a" stroke-width="3"/><g fill="#fff" stroke="#11352a" stroke-width="2.600"><circle cx="29" cy="29" r="8"/><circle cx="48" cy="29" r="8"/><path d="M37 28q1.500-1.500 3 0M21 27l-4-2M56 27l4-2" fill="none"/></g><circle cx="31" cy="30" r="2.800" fill="#11352a"/><circle cx="50" cy="30" r="2.800" fill="#11352a"/><path d="M33 42q6 4 11-1" fill="none" stroke="#11352a" stroke-width="2.600" stroke-linecap="round"/><path d="M38 66v16M32 74h12" stroke="#11352a" stroke-width="2.600" stroke-linecap="round"/></svg>';
 
@@ -745,9 +745,16 @@ function drawBoard() {
   const dots = sel ? new Chess(s.fen).moves({ square: sel, verbose: true }).map(v => v.to) : [], tint = s.kind ? KIND[s.kind][1] : '#ffd166';
   $('hl').innerHTML = (s.last ? box(s.last.slice(0, 2), tint, .45) + box(s.last.slice(2, 4), tint, .65) : '') + (sel ? box(sel, '#ffd166', .7) : '') + ((puz || tryIt || {}).hint ? box((puz || tryIt).hint, '#37c98b', .7) : '');
   let b = ''; if (s.kind && s.last) { const [x, y] = xy(s.last.slice(2, 4)); b = `<g transform="translate(${clamp(x + .7, 0, 7.5)} ${clamp(y - .24, 0, 7.5)}) scale(.0208)">${hex(s.kind)}</g>`; }
-  $('top').innerHTML = s.arrows.map(a => arrow(a)[0]).join('') + s.arrows.map(a => arrow(a)[1]).join('') + b + [...new Set(dots)].map(q => { const [x, y] = xy(q); return `<circle cx="${x + .5}" cy="${y + .5}" r=".16" fill="#0009" stroke="#fff" stroke-width=".03"/>`; }).join('');
+  const show = sel ? goArrows(sel, dots, m) : s.arrows; // a picked piece shows only where it can go
+  $('top').innerHTML = show.map(a => arrow(a)[0]).join('') + show.map(a => arrow(a)[1]).join('') + b;
   const l = line || tryIt || !G.review ? null : G.review.lines[ply][0], e = $('eval'); e.style.visibility = G.review ? '' : 'hidden';
   if (l) { const w = winPct(l), up = G.me === 'b'; e.innerHTML = `<i style="height:${w}%;${up ? 'top' : 'bottom'}:0"></i><b style="${(w >= 50) === up ? 'top' : 'bottom'}:0;color:${w >= 50 ? '#222' : '#fff'}">${evalText(l).replace(/^[+-]/, '')}</b>`; e.setAttribute('aria-label', `Evaluation ${evalText(l)}`); }
+}
+/* one arrow per direction, to the furthest square; every jump for a knight; red where it can take */
+function goArrows(from, to, m) {
+  const [a, b] = xy(from), far = {};
+  for (const q of new Set(to)) { const [x, y] = xy(q), dx = x - a, dy = y - b, n = Math.max(Math.abs(dx), Math.abs(dy)), k = m[from].type === 'n' ? q : `${Math.sign(dx)},${Math.sign(dy)}`; if (!far[k] || n > far[k].n) far[k] = { n, q }; }
+  return Object.values(far).map(({ q }) => ({ u: from + q, c: m[q] ? 'bad' : 'go', ic: null }));
 }
 /* wide see-through arrow; knight moves turn a rounded corner; a round icon names the tactic */
 function arrow({ u, c, ic }) {
