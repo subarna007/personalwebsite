@@ -1,7 +1,7 @@
 /* Keeps every file on the device so the book opens with no internet (finding new games still needs it).
    After an update, change V here and the book-version tag in index.html to the same value.
    The web host can hand out an old page for some minutes, so a page is only saved if its tag matches V. */
-const V = 'chess-10', F = ['./', 'index.html', 'chess.js', 'engine.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'anek-latin.woff2'];
+const V = 'chess-11', F = ['./', 'index.html', 'chess.js', 'engine.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'anek-latin.woff2', 'openings-1.txt'];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function get(f, tries) {
   for (;;) {
